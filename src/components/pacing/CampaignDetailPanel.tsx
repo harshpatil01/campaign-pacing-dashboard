@@ -1,6 +1,7 @@
 import { useRef } from "react";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 import {
   formatDate,
   formatNumber,
@@ -20,11 +21,11 @@ type Props = {
   onClose: () => void;
 };
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, tone }: { label: string; value: string; tone?: string | undefined }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-border py-2 last:border-b-0">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-sm font-medium tabular-nums text-foreground">{value}</dd>
+    <div className="min-w-0 bg-card px-3 py-2.5">
+      <dt className="truncate text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dd className={cn("mt-0.5 truncate text-sm font-semibold tabular-nums text-foreground", tone)}>{value}</dd>
     </div>
   );
 }
@@ -43,35 +44,42 @@ export function CampaignDetailPanel({ campaign, daily, asOf, runRateDays, onClos
 
   return (
     <Sheet open={campaign !== undefined} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-4xl">
+      <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-3xl">
         {shown && (
-          <div className="space-y-6">
-            <SheetHeader className="space-y-2 pr-8 text-left">
-              <StatusPill status={shown.status} className="w-fit" />
-              <SheetTitle className="break-words text-xl text-primary">{shown.campaign_name}</SheetTitle>
-              <SheetDescription>
-                {shown.advertiser} · {shown.format} · {formatDate(shown.start_date)} to{" "}
+          <div>
+            <SheetHeader className="space-y-1.5 border-b border-border bg-card px-4 py-4 pr-12 text-left sm:px-6">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <StatusPill status={shown.status} />
+                <span className="text-xs text-muted-foreground">{shown.campaign_id}</span>
+              </div>
+              <SheetTitle className="break-words text-lg font-semibold leading-snug text-foreground">
+                {shown.campaign_name}
+              </SheetTitle>
+              <SheetDescription className="text-xs">
+                {shown.advertiser} · {shown.format} · Flight {formatDate(shown.start_date)} –{" "}
                 {formatDate(shown.end_date)}
               </SheetDescription>
             </SheetHeader>
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
-              <DeliveryChart campaign={shown} daily={daily[shown.campaign_id] ?? []} asOf={asOf} />
-              <dl className="rounded-lg border border-border bg-muted/40 px-4 py-1">
-                <Stat label="Booked" value={formatNumber(shown.booked_impressions)} />
-                <Stat label="Delivered" value={formatNumber(shown.delivered)} />
-                <Stat label="Expected to date" value={formatNumber(shown.expected_to_date)} />
-                <Stat label="Pacing %" value={formatPercent(shown.pacing_pct)} />
-                <Stat label={`${runRateDays}-day run rate`} value={`${formatNumber(shown.run_rate)} / day`} />
-                <Stat label="Projected total" value={formatNumber(shown.projected_total)} />
-                <Stat label="Projected %" value={formatPercent(shown.projected_pct)} />
-                <Stat
-                  label="Projected vs booked"
+            <div className="space-y-4 px-4 py-4 sm:px-6">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-5">
+                <Metric label="Booked" value={formatNumber(shown.booked_impressions)} />
+                <Metric label="Delivered" value={formatNumber(shown.delivered)} />
+                <Metric label="Expected to date" value={formatNumber(shown.expected_to_date)} />
+                <Metric label="Pacing %" value={formatPercent(shown.pacing_pct)} />
+                <Metric label={`${runRateDays}-day run rate`} value={`${formatNumber(shown.run_rate)}/day`} />
+                <Metric label="Projected total" value={formatNumber(shown.projected_total)} />
+                <Metric label="Projected %" value={formatPercent(shown.projected_pct)} />
+                <Metric
+                  label="Gap to booked"
                   value={formatGap(shown.projected_total, shown.booked_impressions)}
+                  tone={shown.projected_total < shown.booked_impressions ? "text-status-risk" : undefined}
                 />
-                <Stat label="Days elapsed" value={String(shown.days_elapsed)} />
-                <Stat label="Days left" value={String(shown.days_remaining)} />
+                <Metric label="Days elapsed" value={String(shown.days_elapsed)} />
+                <Metric label="Days left" value={String(shown.days_remaining)} />
               </dl>
+
+              <DeliveryChart campaign={shown} daily={daily[shown.campaign_id] ?? []} asOf={asOf} />
             </div>
           </div>
         )}

@@ -6,6 +6,7 @@ import {
   formatDate,
   formatNumber,
   formatPercent,
+  summarizeActiveDelivery,
   type Campaign,
 } from "@/lib/pacing";
 
@@ -86,5 +87,21 @@ describe("buildChartSeries", () => {
   it("draws no projection for a campaign without delivery", () => {
     const notStarted = buildChartSeries({ ...baseCampaign, status: "Not started" }, []);
     expect(notStarted.every((point) => point.projected === null && point.delivered === null)).toBe(true);
+  });
+});
+
+describe("summarizeActiveDelivery", () => {
+  it("sums booked and projected impressions over live campaigns only", () => {
+    const totals = summarizeActiveDelivery([
+      baseCampaign, // At risk: 1,000,000 booked, 480,000 projected
+      { ...baseCampaign, campaign_id: "C2", status: "On track", booked_impressions: 500_000, projected_total: 520_000 },
+      { ...baseCampaign, campaign_id: "C3", status: "Not started", booked_impressions: 900_000, projected_total: 0 },
+      { ...baseCampaign, campaign_id: "C4", status: "Ended", booked_impressions: 700_000, projected_total: 690_000 },
+    ]);
+    expect(totals).toEqual({ activeCampaigns: 2, booked: 1_500_000, projected: 1_000_000, projectedPct: 1_000_000 / 1_500_000 });
+  });
+
+  it("returns no percentage when nothing is live", () => {
+    expect(summarizeActiveDelivery([]).projectedPct).toBeNull();
   });
 });

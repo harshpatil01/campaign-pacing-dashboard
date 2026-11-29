@@ -12,8 +12,8 @@ type Props = {
 
 export function CampaignFiltersBar({ filters, formats, onChange }: Props) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:flex md:items-center">
-      <div className="relative col-span-2 md:w-80">
+    <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
+      <div className="relative col-span-2 md:w-72">
         <Search
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
@@ -24,11 +24,11 @@ export function CampaignFiltersBar({ filters, formats, onChange }: Props) {
           onChange={(event) => onChange({ query: event.target.value })}
           placeholder="Search campaign or advertiser"
           aria-label="Search campaign or advertiser"
-          className="bg-card pl-9"
+          className="h-8 bg-card pl-9 text-sm"
         />
       </div>
       <Select value={filters.status} onValueChange={(status) => onChange({ status })}>
-        <SelectTrigger aria-label="Filter by status" className="bg-card md:w-44">
+        <SelectTrigger aria-label="Filter by status" className="h-8 bg-card text-sm md:w-40">
           {/* Explicit label so the server-rendered page shows it before the menu mounts */}
           <SelectValue>{filters.status === "all" ? "All statuses" : filters.status}</SelectValue>
         </SelectTrigger>
@@ -42,7 +42,7 @@ export function CampaignFiltersBar({ filters, formats, onChange }: Props) {
         </SelectContent>
       </Select>
       <Select value={filters.format} onValueChange={(format) => onChange({ format })}>
-        <SelectTrigger aria-label="Filter by format" className="bg-card md:w-40">
+        <SelectTrigger aria-label="Filter by format" className="h-8 bg-card text-sm md:w-36">
           <SelectValue>{filters.format === "all" ? "All formats" : filters.format}</SelectValue>
         </SelectTrigger>
         <SelectContent>

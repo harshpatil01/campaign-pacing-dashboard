@@ -13,7 +13,9 @@ import { CampaignDetailPanel } from "@/components/pacing/CampaignDetailPanel";
 import { CampaignFiltersBar } from "@/components/pacing/CampaignFiltersBar";
 import { CampaignTable } from "@/components/pacing/CampaignTable";
 import { DashboardFooter } from "@/components/pacing/DashboardFooter";
-import { DashboardHeader } from "@/components/pacing/DashboardHeader";
+import { AppTopBar } from "@/components/pacing/AppTopBar";
+import { PageHeader } from "@/components/pacing/PageHeader";
+import { StatusOverview } from "@/components/pacing/StatusOverview";
 import { DashboardError, DashboardSkeleton } from "@/components/pacing/DashboardStates";
 import { KpiCards } from "@/components/pacing/KpiCards";
 import { StatusRules } from "@/components/pacing/StatusRules";
@@ -54,10 +56,11 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
-function PageShell({ children }: { children: ReactNode }) {
+function PageShell({ asOf, children }: { asOf?: string; children: ReactNode }) {
   return (
-    <div className="min-h-screen border-t-4 border-primary">
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">{children}</main>
+    <div className="min-h-screen">
+      <AppTopBar {...(asOf ? { asOf } : {})} />
+      <main className="mx-auto max-w-[1400px] space-y-5 px-4 py-5 sm:px-6 sm:py-6">{children}</main>
     </div>
   );
 }
@@ -65,7 +68,7 @@ function PageShell({ children }: { children: ReactNode }) {
 function PendingPage() {
   return (
     <PageShell>
-      <h1 className="text-2xl font-semibold tracking-tight text-primary sm:text-3xl">{PAGE_TITLE}</h1>
+      <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Campaign delivery</h1>
       <DashboardSkeleton />
     </PageShell>
   );
@@ -75,7 +78,7 @@ function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <PageShell>
-      <h1 className="text-2xl font-semibold tracking-tight text-primary sm:text-3xl">{PAGE_TITLE}</h1>
+      <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Campaign delivery</h1>
       <DashboardError
         message={error instanceof Error ? error.message : "Unknown error."}
         onRetry={() => {
@@ -120,31 +123,37 @@ function Dashboard() {
   const isFiltered = filters.status !== "all" || filters.format !== "all" || filters.query !== "";
 
   return (
-    <PageShell>
-      <DashboardHeader asOf={report.as_of} />
-      <KpiCards summary={report.summary} />
+    <PageShell asOf={report.as_of}>
+      <PageHeader asOf={report.as_of} />
+      <KpiCards report={report} />
 
-      <section aria-labelledby="campaigns-heading" className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 lg:flex lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <h2 id="campaigns-heading" className="text-lg font-semibold text-foreground">
+      <section aria-labelledby="campaigns-heading" className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 lg:flex lg:items-center lg:justify-between">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h2 id="campaigns-heading" className="text-sm font-semibold text-foreground">
               Campaigns
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Most urgent first. Showing {visibleCampaigns.length} of {report.campaigns.length}. Select a
-              campaign to see its delivery.
+            <p className="text-xs text-muted-foreground">
+              {visibleCampaigns.length} of {report.campaigns.length} · most urgent first · select a row
+              for delivery detail
             </p>
           </div>
           <CampaignFiltersBar filters={filters} formats={formats} onChange={updateFilters} />
         </div>
 
+        <StatusOverview
+          summary={report.summary}
+          activeStatus={filters.status}
+          onSelectStatus={(status) => updateFilters({ status })}
+        />
+
         {visibleCampaigns.length > 0 ? (
           <>
-            <CampaignTable campaigns={visibleCampaigns} onSelect={selectCampaign} />
-            <CampaignCardList campaigns={visibleCampaigns} onSelect={selectCampaign} />
+            <CampaignTable campaigns={visibleCampaigns} daily={report.daily} onSelect={selectCampaign} />
+            <CampaignCardList campaigns={visibleCampaigns} daily={report.daily} onSelect={selectCampaign} />
           </>
         ) : (
-          <div className="rounded-lg border border-dashed border-border bg-card px-4 py-10 text-center">
+          <div className="rounded-md border border-dashed border-border bg-card px-4 py-10 text-center">
             <p className="text-sm text-muted-foreground">No campaigns match these filters.</p>
             {isFiltered && (
               <button

@@ -1,6 +1,6 @@
 export function DashboardFooter() {
   return (
-    <footer className="space-y-1 border-t border-border pt-6 text-sm text-muted-foreground">
+    <footer className="grid grid-cols-1 gap-1 border-t border-border pt-4 text-xs text-muted-foreground sm:flex sm:justify-between">
       <p>
         Pacing logic in Python; dashboard UI built with Lovable.{" "}
         <a

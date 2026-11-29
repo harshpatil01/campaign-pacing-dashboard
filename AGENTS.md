@@ -35,3 +35,6 @@ use the editor.
 - Filters, search text and the open campaign live in the URL search params of `/` (shareable morning links), validated by passing the zod 4 schema straight to validateSearch (Standard Schema); @tanstack/zod-adapter only supports zod 3.
 - Status colours are semantic tokens (`--status-*` in `src/styles.css`) mapped per status in `src/components/pacing/status-styles.ts`; add new statuses there.
 - Dashboard UI lives in small components under `src/components/pacing/`; pure logic (formatting, filtering, chart series) lives in `src/lib/pacing.ts` with tests in `src/test/pacing.test.ts`.
+- Theme: light is the default; dark mode is the `.dark` class on <html>, set before paint by the inline THEME_SCRIPT in `__root.tsx` from localStorage "theme" and toggled by `ThemeToggle` (reads it only after hydration to avoid a mismatch).
+- Every colour, light and dark, is a token in `src/styles.css` (incl. `--topbar*`, `--overlay`, `--zebra`); components never use raw colour utilities.
+- The brand mark in `BrandMark.tsx` and `public/favicon.svg` share one shape; change both together.

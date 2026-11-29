@@ -7,119 +7,158 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  type TooltipProps,
 } from "recharts";
 
-import { buildChartSeries, formatDate, formatNumber, type Campaign, type DailyPoint } from "@/lib/pacing";
+import {
+  buildChartSeries,
+  formatDate,
+  formatNumber,
+  type Campaign,
+  type ChartPoint,
+  type DailyPoint,
+} from "@/lib/pacing";
 
 import { STATUS_STYLES } from "./status-styles";
 
 const compactNumber = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 });
 
-const SERIES_LABELS = {
-  delivered: "Delivered (cumulative)",
-  target: "Even-delivery target",
-  projected: "Projected",
-} as const;
+type SeriesKey = "delivered" | "target" | "projected";
+type SeriesStyle = { label: string; stroke: string; dash?: string };
 
-type Props = { campaign: Campaign; daily: DailyPoint[]; asOf: string };
+function seriesStyles(campaign: Campaign): Record<SeriesKey, SeriesStyle> {
+  return {
+    delivered: { label: "Delivered", stroke: "var(--chart-1)" },
+    target: { label: "Even-delivery target", stroke: "var(--chart-2)", dash: "6 4" },
+    projected: { label: "Projected", stroke: STATUS_STYLES[campaign.status].stroke, dash: "1 4" },
+  };
+}
 
-function LegendItem({ label, stroke, dash }: { label: string; stroke: string; dash?: string }) {
+function LineSwatch({ stroke, dash }: { stroke: string; dash?: string | undefined }) {
   return (
-    <span className="inline-flex items-center gap-2">
-      <svg width="24" height="8" aria-hidden="true">
-        <line x1="1" y1="4" x2="23" y2="4" stroke={stroke} strokeWidth="2" strokeDasharray={dash} strokeLinecap="round" />
-      </svg>
-      {label}
-    </span>
+    <svg width="18" height="8" aria-hidden="true" className="shrink-0">
+      <line x1="1" y1="4" x2="17" y2="4" stroke={stroke} strokeWidth="2" strokeDasharray={dash} strokeLinecap="round" />
+    </svg>
   );
 }
 
-export function DeliveryChart({ campaign, daily, asOf }: Props) {
-  const series = buildChartSeries(campaign, daily);
-  const projectedStroke = STATUS_STYLES[campaign.status].stroke;
-  const showAsOf = asOf > campaign.start_date && asOf < campaign.end_date;
+function ChartTooltip({
+  active,
+  payload,
+  label,
+  styles,
+}: TooltipProps<number, string> & { styles: Record<SeriesKey, SeriesStyle> }) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0]?.payload as ChartPoint | undefined;
+  if (!point) return null;
+  const rows = (["delivered", "target", "projected"] as const).filter((key) => point[key] !== null);
 
   return (
-    <figure className="min-w-0">
-      <div className="h-64 w-full sm:h-80">
+    <div className="min-w-44 rounded-md border border-border bg-popover px-3 py-2 text-xs shadow-md">
+      <p className="mb-1.5 font-medium text-popover-foreground">{formatDate(String(label))}</p>
+      <ul className="space-y-1">
+        {rows.map((key) => (
+          <li key={key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+            <LineSwatch stroke={styles[key].stroke} dash={styles[key].dash} />
+            <span className="text-muted-foreground">{styles[key].label}</span>
+            <span className="font-medium tabular-nums text-popover-foreground">
+              {formatNumber(point[key] ?? 0)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+type Props = { campaign: Campaign; daily: DailyPoint[]; asOf: string };
+
+export function DeliveryChart({ campaign, daily, asOf }: Props) {
+  const series = buildChartSeries(campaign, daily);
+  const styles = seriesStyles(campaign);
+  const showAsOf = asOf > campaign.start_date && asOf < campaign.end_date;
+  const axisTick = { fill: "var(--muted-foreground)", fontSize: 11 };
+
+  return (
+    <figure className="min-w-0 rounded-md border border-border bg-card p-3 sm:p-4">
+      <div className="mb-3 grid grid-cols-1 gap-2 sm:flex sm:items-center sm:justify-between">
+        <figcaption className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          Cumulative impressions
+        </figcaption>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {(Object.keys(styles) as SeriesKey[]).map((key) => (
+            <li key={key} className="inline-flex items-center gap-1.5">
+              <LineSwatch stroke={styles[key].stroke} dash={styles[key].dash} />
+              {styles[key].label}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="h-60 w-full sm:h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={series} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-            <CartesianGrid stroke="var(--border)" vertical={false} />
+          <LineChart data={series} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
+            <CartesianGrid stroke="var(--border)" strokeOpacity={0.7} vertical={false} />
             <XAxis
               dataKey="date"
               tickFormatter={(date: string) => formatDate(date, false)}
-              tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+              tick={axisTick}
               tickLine={false}
               axisLine={{ stroke: "var(--border)" }}
               minTickGap={28}
             />
             <YAxis
               tickFormatter={(value: number) => compactNumber.format(value)}
-              tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+              tick={axisTick}
               tickLine={false}
               axisLine={false}
-              width={48}
+              width={44}
             />
             <Tooltip
-              labelFormatter={(date) => formatDate(String(date))}
-              formatter={(value, name) => [
-                formatNumber(Number(value)),
-                SERIES_LABELS[name as keyof typeof SERIES_LABELS] ?? String(name),
-              ]}
-              contentStyle={{
-                borderRadius: 8,
-                border: "1px solid var(--border)",
-                fontSize: 12,
-                background: "var(--card)",
-              }}
+              content={<ChartTooltip styles={styles} />}
+              cursor={{ stroke: "var(--muted-foreground)", strokeOpacity: 0.3 }}
             />
             {showAsOf && (
               <ReferenceLine
                 x={asOf}
                 stroke="var(--muted-foreground)"
-                strokeOpacity={0.4}
-                label={{ value: "As of", position: "insideTopLeft", fill: "var(--muted-foreground)", fontSize: 11 }}
+                strokeOpacity={0.35}
+                label={{ value: "As of", position: "insideTopLeft", fill: "var(--muted-foreground)", fontSize: 10 }}
               />
             )}
             <Line
               dataKey="target"
-              name="target"
-              stroke="var(--chart-2)"
+              stroke={styles.target.stroke}
               strokeWidth={1.5}
-              strokeDasharray="6 4"
+              strokeDasharray={styles.target.dash}
               dot={false}
+              activeDot={false}
               isAnimationActive={false}
             />
             <Line
               dataKey="projected"
-              name="projected"
-              stroke={projectedStroke}
+              stroke={styles.projected.stroke}
               strokeWidth={2}
-              strokeDasharray="1 5"
+              strokeDasharray={styles.projected.dash}
               strokeLinecap="round"
               dot={false}
+              activeDot={{ r: 3 }}
               connectNulls={false}
               isAnimationActive={false}
             />
             <Line
               dataKey="delivered"
-              name="delivered"
-              stroke="var(--chart-1)"
-              strokeWidth={2.25}
+              stroke={styles.delivered.stroke}
+              strokeWidth={2}
               dot={false}
+              activeDot={{ r: 3.5 }}
               connectNulls={false}
               isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
-        <LegendItem label={SERIES_LABELS.delivered} stroke="var(--chart-1)" />
-        <LegendItem label={SERIES_LABELS.target} stroke="var(--chart-2)" dash="6 4" />
-        <LegendItem label={SERIES_LABELS.projected} stroke={projectedStroke} dash="1 4" />
-      </figcaption>
       {daily.length === 0 && (
-        <p className="mt-2 text-sm text-muted-foreground">No impressions delivered yet.</p>
+        <p className="mt-2 text-xs text-muted-foreground">No impressions delivered yet.</p>
       )}
     </figure>
   );

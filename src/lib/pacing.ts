@@ -165,3 +165,28 @@ export function buildChartSeries(campaign: Campaign, daily: DailyPoint[]): Chart
   }
   return series;
 }
+
+// ---------- Portfolio totals ----------
+
+const INACTIVE_STATUSES: CampaignStatus[] = ["Not started", "Ended"];
+
+export type ActiveDeliveryTotals = {
+  activeCampaigns: number;
+  booked: number;
+  projected: number;
+  /** projected ÷ booked; null when nothing is booked */
+  projectedPct: number | null;
+};
+
+/** Booked and projected impressions summed over live campaigns (not "Not started" or "Ended"). */
+export function summarizeActiveDelivery(campaigns: Campaign[]): ActiveDeliveryTotals {
+  const active = campaigns.filter((campaign) => !INACTIVE_STATUSES.includes(campaign.status));
+  const booked = active.reduce((sum, campaign) => sum + campaign.booked_impressions, 0);
+  const projected = active.reduce((sum, campaign) => sum + campaign.projected_total, 0);
+  return {
+    activeCampaigns: active.length,
+    booked,
+    projected,
+    projectedPct: booked > 0 ? projected / booked : null,
+  };
+}

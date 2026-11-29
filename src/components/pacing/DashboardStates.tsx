@@ -4,9 +4,9 @@ export function DashboardSkeleton() {
   return (
     <div role="status" aria-live="polite" className="space-y-8">
       <p className="text-sm text-muted-foreground">Loading campaign data…</p>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((key) => (
-          <Skeleton key={key} className="h-28 rounded-lg" />
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        {[0, 1, 2, 3, 4].map((key) => (
+          <Skeleton key={key} className="h-24 rounded-md" />
         ))}
       </div>
       <Skeleton className="h-10 w-full max-w-xl" />
@@ -21,7 +21,7 @@ export function DashboardSkeleton() {
 
 export function DashboardError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="rounded-lg border border-status-risk/30 bg-status-risk-soft p-6">
+    <div role="alert" className="rounded-md border border-status-risk/30 bg-status-risk-soft p-6">
       <h2 className="font-semibold text-status-risk">Couldn't load the campaign data</h2>
       <p className="mt-1 text-sm text-foreground">
         The pacing report could not be fetched from GitHub. Check your connection and try again.

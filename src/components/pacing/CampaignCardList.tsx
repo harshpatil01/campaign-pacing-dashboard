@@ -1,46 +1,65 @@
-import { formatNumber, formatPercent, type Campaign } from "@/lib/pacing";
+import { cn } from "@/lib/utils";
+import { formatNumber, formatPercent, type Campaign, type DailyPoint } from "@/lib/pacing";
+import type { ReactNode } from "react";
 
+import { PacingBar } from "./PacingBar";
+import { Sparkline } from "./Sparkline";
 import { StatusPill } from "./StatusPill";
 
-type Props = { campaigns: Campaign[]; onSelect: (campaignId: string) => void };
+type Props = {
+  campaigns: Campaign[];
+  daily: Record<string, DailyPoint[]>;
+  onSelect: (campaignId: string) => void;
+};
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Figure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm font-medium tabular-nums text-foreground">{value}</dd>
+      <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium tabular-nums text-foreground">{children}</dd>
     </div>
   );
 }
 
-/** Phone layout of the campaign table: one card per campaign. */
-export function CampaignCardList({ campaigns, onSelect }: Props) {
+/** Phone layout of the campaign table: one compact card per campaign. */
+export function CampaignCardList({ campaigns, daily, onSelect }: Props) {
   return (
-    <ul className="space-y-3 md:hidden">
+    <ul className="grid gap-2 sm:grid-cols-2 lg:hidden">
       {campaigns.map((campaign) => (
-        <li key={campaign.campaign_id}>
+        <li key={campaign.campaign_id} className="overflow-hidden rounded-md border border-border bg-card">
           <button
             type="button"
             onClick={() => onSelect(campaign.campaign_id)}
-            className="w-full rounded-lg border border-border bg-card p-4 text-left transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(
+              "w-full border-l-[3px] px-3.5 py-3 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-hidden",
+              campaign.status === "At risk" ? "border-l-status-risk/60" : "border-l-transparent",
+            )}
           >
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div className="min-w-0">
-                <p className="truncate font-medium text-foreground">{campaign.campaign_name}</p>
-                <p className="truncate text-sm text-muted-foreground">
+                <p className="truncate text-sm font-medium text-foreground">{campaign.campaign_name}</p>
+                <p className="truncate text-xs text-muted-foreground">
                   {campaign.advertiser} · {campaign.format}
                 </p>
               </div>
               <StatusPill status={campaign.status} className="shrink-0" />
             </div>
-            <dl className="mt-3 grid grid-cols-3 gap-2">
-              <Figure label="Pacing" value={formatPercent(campaign.pacing_pct)} />
-              <Figure label="Projected" value={formatPercent(campaign.projected_pct)} />
-              <Figure label="Days left" value={String(campaign.days_remaining)} />
+            <dl className="mt-2.5 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] gap-3">
+              <Figure label="Pacing">
+                <PacingBar pacing={campaign.pacing_pct} status={campaign.status} className="justify-start" />
+              </Figure>
+              <Figure label="Projected">{formatPercent(campaign.projected_pct)}</Figure>
+              <Figure label="Days left">{campaign.days_remaining}</Figure>
             </dl>
-            <p className="mt-2 text-xs tabular-nums text-muted-foreground">
-              {formatNumber(campaign.delivered)} of {formatNumber(campaign.booked_impressions)} delivered
-            </p>
+            <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <p className="truncate text-xs tabular-nums text-muted-foreground">
+                {formatNumber(campaign.delivered)} of {formatNumber(campaign.booked_impressions)} delivered
+              </p>
+              <Sparkline
+                daily={daily[campaign.campaign_id] ?? []}
+                label={`Daily impressions for ${campaign.campaign_name}`}
+              />
+            </div>
           </button>
         </li>
       ))}
