@@ -12,6 +12,7 @@ import { CampaignCardList } from "@/components/pacing/CampaignCardList";
 import { CampaignDetailPanel } from "@/components/pacing/CampaignDetailPanel";
 import { CampaignFiltersBar } from "@/components/pacing/CampaignFiltersBar";
 import { CampaignTable } from "@/components/pacing/CampaignTable";
+import { CampaignPdfExport } from "@/components/pacing/CampaignPdfExport";
 import { DashboardFooter } from "@/components/pacing/DashboardFooter";
 import { AppTopBar } from "@/components/pacing/AppTopBar";
 import { PageHeader } from "@/components/pacing/PageHeader";
@@ -130,9 +131,12 @@ function Dashboard() {
       <section aria-labelledby="campaigns-heading" className="space-y-3">
         <div className="grid grid-cols-1 gap-3 lg:flex lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <h2 id="campaigns-heading" className="text-sm font-semibold text-foreground">
-              Campaigns
-            </h2>
+            <div className="flex items-center gap-3">
+              <h2 id="campaigns-heading" className="text-sm font-semibold text-foreground">
+                Campaigns
+              </h2>
+              <CampaignPdfExport asOf={report.as_of} campaigns={visibleCampaigns} totalCampaigns={report.campaigns.length} filters={filters} />
+            </div>
             <p className="text-xs text-muted-foreground">
               {visibleCampaigns.length} of {report.campaigns.length} · most urgent first · select a row
               for delivery detail

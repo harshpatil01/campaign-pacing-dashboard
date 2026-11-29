@@ -1,0 +1,2 @@
+- [x] Add a PDF export of the filtered campaign view with report date and delivery metrics.
+- [x] Verify PDF downloads, pagination, and laptop/phone layouts; run report tests.

@@ -38,3 +38,4 @@ use the editor.
 - Theme: light is the default; dark mode is the `.dark` class on <html>, set before paint by the inline THEME_SCRIPT in `__root.tsx` from localStorage "theme" and toggled by `ThemeToggle` (reads it only after hydration to avoid a mismatch).
 - Every colour, light and dark, is a token in `src/styles.css` (incl. `--topbar*`, `--overlay`, `--zebra`); components never use raw colour utilities.
 - The brand mark in `BrandMark.tsx` and `public/favicon.svg` share one shape; change both together.
+- PDF exports are generated in the browser from a snapshot of visible campaigns via `src/lib/pacing-pdf.ts`; lazy-load the PDF libraries, use embedded fonts and CSS report tokens, and prepare the Blob before the download click to preserve mobile user activation.
