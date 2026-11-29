@@ -1,0 +1,39 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
+export function DashboardSkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="space-y-8">
+      <p className="text-sm text-muted-foreground">Loading campaign data…</p>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((key) => (
+          <Skeleton key={key} className="h-28 rounded-lg" />
+        ))}
+      </div>
+      <Skeleton className="h-10 w-full max-w-xl" />
+      <div className="space-y-2">
+        {[0, 1, 2, 3, 4, 5].map((key) => (
+          <Skeleton key={key} className="h-12 w-full" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DashboardError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="rounded-lg border border-status-risk/30 bg-status-risk-soft p-6">
+      <h2 className="font-semibold text-status-risk">Couldn't load the campaign data</h2>
+      <p className="mt-1 text-sm text-foreground">
+        The pacing report could not be fetched from GitHub. Check your connection and try again.
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">{message}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-4 inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+      >
+        Try again
+      </button>
+    </div>
+  );
+}

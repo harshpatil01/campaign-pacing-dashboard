@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Data source: the dashboard reads the public pacing.json on GitHub via `pacingReportQuery` in `src/lib/pacing.ts`; no backend, database or auth (user requirement).
+- Pacing status, pacing % and projections come precomputed in the JSON; the UI only formats and filters them, so the Python pipeline stays the single source of truth.
+- Filters, search text and the open campaign live in the URL search params of `/` (shareable morning links), validated by passing the zod 4 schema straight to validateSearch (Standard Schema); @tanstack/zod-adapter only supports zod 3.
+- Status colours are semantic tokens (`--status-*` in `src/styles.css`) mapped per status in `src/components/pacing/status-styles.ts`; add new statuses there.
+- Dashboard UI lives in small components under `src/components/pacing/`; pure logic (formatting, filtering, chart series) lives in `src/lib/pacing.ts` with tests in `src/test/pacing.test.ts`.
