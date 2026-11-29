@@ -1,37 +1,54 @@
 import { useRef, useState } from "react";
-import { Download, FileText, LoaderCircle, RefreshCw } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, FileText, LoaderCircle, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { formatDate } from "@/lib/pacing";
-import { deliverCampaignPdf, generateCampaignPdf, type CampaignReportView } from "@/lib/pacing-pdf";
+import { generateCampaignPdf, type CampaignReportView } from "@/lib/pacing-pdf";
+import { deliverFile } from "@/lib/download";
+import { generateCampaignCsv, generateCampaignXlsx } from "@/lib/pacing-spreadsheet";
 
-export function CampaignPdfExport(view: CampaignReportView) {
+type ExportFormat = "csv" | "pdf" | "xlsx";
+
+export function CampaignExport(view: CampaignReportView) {
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<CampaignReportView>(view);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [error, setError] = useState("");
+  const [format, setFormat] = useState<ExportFormat>("pdf");
   const request = useRef(0);
 
-  async function prepare(nextView: CampaignReportView) {
+  async function prepare(nextView: CampaignReportView, nextFormat: ExportFormat) {
     const id = ++request.current;
     setSnapshot(nextView);
+    setFormat(nextFormat);
     setBlob(null);
     setError("");
     setOpen(true);
     try {
-      const result = await generateCampaignPdf(nextView);
+      const result = nextFormat === "pdf" ? await generateCampaignPdf(nextView)
+        : nextFormat === "csv" ? generateCampaignCsv(nextView) : await generateCampaignXlsx(nextView);
       if (id === request.current) setBlob(result);
     } catch {
-      if (id === request.current) setError("The PDF could not be prepared. Please try again.");
+      if (id === request.current) setError(`The ${nextFormat.toUpperCase()} could not be prepared. Please try again.`);
     }
   }
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => void prepare(view)} disabled={view.campaigns.length === 0}>
-        <FileText aria-hidden="true" />Export PDF
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="sm" disabled={view.campaigns.length === 0}>
+            <Download aria-hidden="true" />Export<ChevronDown aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onSelect={() => void prepare(view, "csv")}><FileSpreadsheet aria-hidden="true" />CSV</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void prepare(view, "pdf")}><FileText aria-hidden="true" />PDF</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void prepare(view, "xlsx")}><FileSpreadsheet aria-hidden="true" />Excel (.xlsx)</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-md">
           <DialogHeader>
@@ -49,7 +66,7 @@ export function CampaignPdfExport(view: CampaignReportView) {
           </dl>
           <div className="min-h-5 text-sm" aria-live="polite">
             {error ? <p role="alert" className="text-destructive">{error}</p> : blob ? (
-              <p className="text-muted-foreground">PDF ready · {Math.ceil(blob.size / 1024)} KB</p>
+              <p className="text-muted-foreground">{format.toUpperCase()} ready · {Math.ceil(blob.size / 1024)} KB</p>
             ) : (
               <p className="flex items-center gap-2 text-muted-foreground"><LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />Preparing report…</p>
             )}
@@ -57,12 +74,12 @@ export function CampaignPdfExport(view: CampaignReportView) {
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
             {error ? (
-              <Button onClick={() => void prepare(snapshot)}><RefreshCw aria-hidden="true" />Try again</Button>
+              <Button onClick={() => void prepare(snapshot, format)}><RefreshCw aria-hidden="true" />Try again</Button>
             ) : (
               <Button disabled={!blob} onClick={() => {
                 if (!blob) return;
-                void deliverCampaignPdf(blob, `campaign-pacing-${snapshot.asOf}.pdf`).catch(() => setError("The PDF could not be saved. Please try again."));
-              }}><Download aria-hidden="true" />Download PDF</Button>
+                void deliverFile(blob, `campaign-pacing-${snapshot.asOf}.${format}`).catch(() => setError(`The ${format.toUpperCase()} could not be saved. Please try again.`));
+              }}><Download aria-hidden="true" />Download {format.toUpperCase()}</Button>
             )}
           </DialogFooter>
         </DialogContent>

@@ -39,3 +39,5 @@ use the editor.
 - Every colour, light and dark, is a token in `src/styles.css` (incl. `--topbar*`, `--overlay`, `--zebra`); components never use raw colour utilities.
 - The brand mark in `BrandMark.tsx` and `public/favicon.svg` share one shape; change both together.
 - PDF exports are generated in the browser from a snapshot of visible campaigns via `src/lib/pacing-pdf.ts`; lazy-load the PDF libraries, use embedded fonts and CSS report tokens, and prepare the Blob before the download click to preserve mobile user activation.
+- CSV and XLSX exports use `src/lib/pacing-spreadsheet.ts` with the same visible snapshot; preserve pipeline values and row order, escape CSV text against formula injection, and lazy-load ExcelJS for native numeric spreadsheet cells without formulas.
+- All export formats use the shared `src/lib/download.ts` ready-Blob delivery helper so file MIME types and mobile share/download behavior stay consistent.

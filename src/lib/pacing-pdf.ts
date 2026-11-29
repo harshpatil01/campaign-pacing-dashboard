@@ -112,23 +112,4 @@ export async function generateCampaignPdf(view: CampaignReportView): Promise<Blo
   return pdf.output("blob");
 }
 
-/** Called synchronously from the ready-file button, preserving mobile user activation. */
-export async function deliverCampaignPdf(blob: Blob, filename: string): Promise<void> {
-  const file = new File([blob], filename, { type: "application/pdf" });
-  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: filename });
-      return;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
-}
+export { deliverFile as deliverCampaignPdf } from "./download";

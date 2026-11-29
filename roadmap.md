@@ -1,2 +1,4 @@
 - [x] Add a PDF export of the filtered campaign view with report date and delivery metrics.
 - [x] Verify PDF downloads, pagination, and laptop/phone layouts; run report tests.
+- [x] Add CSV and XLSX exports of the filtered list through a shared CSV / PDF / XLSX dropdown.
+- [x] Verify filtered downloads, spreadsheet values, browser error signals, and small-screen layout; run tests.

@@ -12,7 +12,7 @@ import { CampaignCardList } from "@/components/pacing/CampaignCardList";
 import { CampaignDetailPanel } from "@/components/pacing/CampaignDetailPanel";
 import { CampaignFiltersBar } from "@/components/pacing/CampaignFiltersBar";
 import { CampaignTable } from "@/components/pacing/CampaignTable";
-import { CampaignPdfExport } from "@/components/pacing/CampaignPdfExport";
+import { CampaignExport } from "@/components/pacing/CampaignPdfExport";
 import { DashboardFooter } from "@/components/pacing/DashboardFooter";
 import { AppTopBar } from "@/components/pacing/AppTopBar";
 import { PageHeader } from "@/components/pacing/PageHeader";
@@ -135,7 +135,7 @@ function Dashboard() {
               <h2 id="campaigns-heading" className="text-sm font-semibold text-foreground">
                 Campaigns
               </h2>
-              <CampaignPdfExport asOf={report.as_of} campaigns={visibleCampaigns} totalCampaigns={report.campaigns.length} filters={filters} />
+              <CampaignExport asOf={report.as_of} campaigns={visibleCampaigns} totalCampaigns={report.campaigns.length} filters={filters} />
             </div>
             <p className="text-xs text-muted-foreground">
               {visibleCampaigns.length} of {report.campaigns.length} · most urgent first · select a row
