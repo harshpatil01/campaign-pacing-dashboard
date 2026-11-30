@@ -1,2 +1,3 @@
 - [x] Add an Alerts page (/alerts) with Dashboard/Alerts tabs, flow diagram, today's alert, email and Teams previews, and "How it runs".
 - [x] Test the summary.md parser; verify laptop, phone and dark mode.
+- [x] Add the optional simulated-live badge to both top bars; test flag defaults and phone layout.

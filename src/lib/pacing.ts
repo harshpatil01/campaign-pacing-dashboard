@@ -37,6 +37,7 @@ export type DailyPoint = { date: string; impressions: number; cumulative: number
 
 export type PacingReport = {
   as_of: string;
+  simulated_live?: boolean;
   note: string;
   thresholds: {
     underpacing_below: number;
@@ -53,6 +54,10 @@ export type PacingReport = {
   daily: Record<string, DailyPoint[]>;
 };
 
+export function parseSimulatedLive(value: unknown): boolean {
+  return value === true;
+}
+
 export async function fetchPacingReport(): Promise<PacingReport> {
   const response = await fetch(PACING_DATA_URL);
   if (!response.ok) {
@@ -62,7 +67,7 @@ export async function fetchPacingReport(): Promise<PacingReport> {
   if (!report || !Array.isArray(report.campaigns) || typeof report.as_of !== "string") {
     throw new Error("The pacing data is not in the expected format.");
   }
-  return report;
+  return { ...report, simulated_live: parseSimulatedLive(report.simulated_live) };
 }
 
 export const pacingReportQuery = queryOptions({

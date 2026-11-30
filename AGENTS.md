@@ -43,4 +43,5 @@ use the editor.
 - All export formats use the shared `src/lib/download.ts` ready-Blob delivery helper so file MIME types and mobile share/download behavior stay consistent.
 - The `/alerts` page only displays the Python pipeline's sample output (`docs/sample-alert/` on GitHub) via the queries and parsers in `src/lib/alerts.ts`; real alert sending stays in the Python repo and GitHub Actions, so the app stays backend-free (user decision).
 - Alerts UI lives in `src/components/alerts/`; both pages share `AppShell` (top bar with Dashboard/Alerts tabs) from `src/components/pacing/AppShell.tsx`.
+- The shared top bar receives simulated-live metadata from the pacing report; Alerts reads that query non-blockingly so optional badge metadata cannot prevent sample alerts from loading.
 - Fetched email HTML renders only through `srcDoc` in an iframe with an empty `sandbox` (no scripts); Teams cards are normalised to a typed tree first and only http(s) `Action.OpenUrl` links render, so remote content can never run code.

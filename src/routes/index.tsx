@@ -115,7 +115,7 @@ function Dashboard() {
   const isFiltered = filters.status !== "all" || filters.format !== "all" || filters.query !== "";
 
   return (
-    <PageShell asOf={report.as_of}>
+    <PageShell asOf={report.as_of} simulatedLive={report.simulated_live ?? false} note={report.note}>
       <PageHeader asOf={report.as_of} />
       <KpiCards report={report} />
 

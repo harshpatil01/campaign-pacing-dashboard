@@ -6,6 +6,7 @@ import {
   formatDate,
   formatNumber,
   formatPercent,
+  parseSimulatedLive,
   summarizeActiveDelivery,
   type Campaign,
 } from "@/lib/pacing";
@@ -28,6 +29,17 @@ const baseCampaign: Campaign = {
   days_remaining: 6,
   status: "At risk",
 };
+
+describe("parseSimulatedLive", () => {
+  it("defaults a missing flag to false", () => {
+    expect(parseSimulatedLive(undefined)).toBe(false);
+  });
+
+  it("preserves explicit true and false flags", () => {
+    expect(parseSimulatedLive(true)).toBe(true);
+    expect(parseSimulatedLive(false)).toBe(false);
+  });
+});
 
 describe("formatting", () => {
   it("adds thousands separators to big numbers", () => {

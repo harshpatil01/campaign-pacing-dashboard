@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 
 import { AlertsFlow } from "@/components/alerts/AlertsFlow";
@@ -11,6 +11,7 @@ import { DashboardFooter } from "@/components/pacing/DashboardFooter";
 import { DashboardError } from "@/components/pacing/DashboardStates";
 import { Skeleton } from "@/components/ui/skeleton";
 import { alertEmailQuery, alertSummaryQuery, alertTeamsCardQuery } from "@/lib/alerts";
+import { pacingReportQuery } from "@/lib/pacing";
 
 const PAGE_TITLE = "Alerts · Campaign Pacing Monitor";
 const PAGE_DESCRIPTION =
@@ -89,12 +90,13 @@ function AlertsErrorPage({ error, reset }: ErrorComponentProps) {
 }
 
 function AlertsPage() {
+  const { data: report } = useQuery(pacingReportQuery);
   const { data: summary } = useSuspenseQuery(alertSummaryQuery);
   const { data: emailHtml } = useSuspenseQuery(alertEmailQuery);
   const { data: teamsCard } = useSuspenseQuery(alertTeamsCardQuery);
 
   return (
-    <AppShell>
+    <AppShell simulatedLive={report?.simulated_live ?? false} note={report?.note ?? ""}>
       <AlertsIntro />
       <AlertsFlow />
       <TodaysAlert summary={summary} />
