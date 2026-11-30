@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { formatDate } from "@/lib/pacing";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
+import { CopilotButton } from "@/components/copilot/CopilotButton";
+
 import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -54,6 +56,7 @@ export function AppTopBar({ asOf, simulatedLive = false, note = "" }: {
             Synthetic data
           </span>
           {simulatedLive && <span className="hidden sm:inline-flex"><LiveBadge note={note} /></span>}
+          <CopilotButton />
           <span className="h-4 w-px bg-topbar-border" aria-hidden="true" />
           <ThemeToggle />
         </div>

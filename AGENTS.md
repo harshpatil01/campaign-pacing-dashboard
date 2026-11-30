@@ -31,6 +31,7 @@ use the editor.
 
 ## Project rules
 - Data source: the dashboard reads the public pacing.json on GitHub via `pacingReportQuery` in `src/lib/pacing.ts`; no backend, database or auth (user requirement).
+- Single owner-approved backend exception: `askCopilot` in `src/lib/copilot.functions.ts` is the app's only server function; it stays stateless (no database, sign-in, storage or logging of question text). Ask the owner before adding any other server code.
 - Pacing status, pacing % and projections come precomputed in the JSON; the UI only formats and filters them, so the Python pipeline stays the single source of truth.
 - Filters, search text and the open campaign live in the URL search params of `/` (shareable morning links), validated by passing the zod 4 schema straight to validateSearch (Standard Schema); @tanstack/zod-adapter only supports zod 3.
 - Status colours are semantic tokens (`--status-*` in `src/styles.css`) mapped per status in `src/components/pacing/status-styles.ts`; add new statuses there.
@@ -45,3 +46,6 @@ use the editor.
 - Alerts UI lives in `src/components/alerts/`; both pages share `AppShell` (top bar with Dashboard/Alerts tabs) from `src/components/pacing/AppShell.tsx`.
 - The shared top bar receives simulated-live metadata from the pacing report; Alerts reads that query non-blockingly so optional badge metadata cannot prevent sample alerts from loading.
 - Fetched email HTML renders only through `srcDoc` in an iframe with an empty `sandbox` (no scripts); Teams cards are normalised to a typed tree first and only http(s) `Action.OpenUrl` links render, so remote content can never run code.
+- Ops Copilot: the server fetches pacing.json itself (never trusts a client copy) and sends the model a compact one-decimal-percent view; model output must pass `validateModelAnswer` in `src/lib/copilot.ts` (known campaign IDs, percentages only from the data or thresholds), else retry once, then `buildFallbackAnswer` ("Rule-based summary"). Unvalidated model text never reaches the UI.
+- Copilot UI lives in `src/components/copilot/`; `CopilotProvider` in `__root.tsx` holds the drawer and conversation (component state only) so it survives tab switches; campaign names shown come from the data, and chips open a campaign via the `/` `campaign` search param.
+- Copilot cost limits: 5 questions per browser session (sessionStorage), 300-char questions, last 4 turns of 1,200 chars, ~350 output tokens on a fast low-cost zero-retention gateway model; limits are constants in `src/lib/copilot.ts` with tests in `src/test/copilot.test.ts`.
