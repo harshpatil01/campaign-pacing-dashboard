@@ -37,6 +37,7 @@ use the editor.
 - Status colours are semantic tokens (`--status-*` in `src/styles.css`) mapped per status in `src/components/pacing/status-styles.ts`; add new statuses there.
 - Dashboard UI lives in small components under `src/components/pacing/`; pure logic (formatting, filtering, chart series) lives in `src/lib/pacing.ts` with tests in `src/test/pacing.test.ts`.
 - Delivery-gap shading uses the chart's plotted line coordinates inside `DeliveryChart`, splitting at crossings and skipping missing actuals; this keeps visual overlays separate from pipeline calculations.
+- Entrance-motion hooks honor reduced motion and use page-lifetime replay keys, preventing filters from replaying KPI/sparkline motion; detail charts animate per mount.
 - Theme: light is the default; dark mode is the `.dark` class on <html>, set before paint by the inline THEME_SCRIPT in `__root.tsx` from localStorage "theme" and toggled by `ThemeToggle` (reads it only after hydration to avoid a mismatch).
 - Every colour, light and dark, is a token in `src/styles.css` (incl. `--sidebar*`, `--overlay`, `--zebra`); components never use raw colour utilities.
 - The brand mark in `BrandMark.tsx` and `public/favicon.svg` share one shape; change both together.

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useCountUp } from "@/hooks/use-entrance-motion";
 import {
   formatDate,
   formatNumber,
@@ -17,14 +18,16 @@ import { STATUS_STYLES } from "./status-styles";
 
 type KpiCardProps = {
   label: string;
-  value: string;
+  value: number | null;
+  formatter?: (value: number | null) => string;
   detail?: ReactNode;
   delta?: ReactNode;
   status?: CampaignStatus;
   className?: string;
 };
 
-function KpiCard({ label, value, detail, delta, status, className }: KpiCardProps) {
+function KpiCard({ label, value, formatter = (number) => formatNumber(Math.round(number ?? 0)), detail, delta, status, className }: KpiCardProps) {
+  const animatedValue = useCountUp(value, label);
   return (
     <div
       className={cn(
@@ -42,7 +45,8 @@ function KpiCard({ label, value, detail, delta, status, className }: KpiCardProp
         <span className="truncate">{label}</span>
       </p>
       <p className="mt-2 text-2xl font-semibold leading-8 tracking-tight tabular-nums text-foreground">
-        {value}
+        <span aria-hidden="true">{formatter(animatedValue)}</span>
+        <span className="sr-only">{formatter(value)}</span>
       </p>
       {detail && <div className="mt-1 text-xs leading-4 text-muted-foreground">{detail}</div>}
       {delta && <div className="mt-auto pt-2 text-xs leading-4">{delta}</div>}
@@ -91,38 +95,39 @@ export function KpiCards({ report }: { report: PacingReport }) {
       <div className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @5xl:grid-cols-6">
         <KpiCard
           label="Total campaigns"
-          value={formatNumber(summary.campaigns)}
+          value={summary.campaigns}
           detail={`${totals.activeCampaigns} live · ${count("Not started")} upcoming · ${count("Ended")} ended`}
         />
         <KpiCard
           label="Need attention"
-          value={formatNumber(summary.need_attention)}
+          value={summary.need_attention}
           detail={`of ${totals.activeCampaigns} live campaigns`}
           status="Underpacing"
         />
         <KpiCard
           label="At risk"
-          value={formatNumber(count("At risk"))}
+          value={count("At risk")}
           detail={`projected under ${wholePercent(thresholds.at_risk_projected_below)}`}
           status="At risk"
         />
         <KpiCard
           label="On track"
-          value={formatNumber(count("On track"))}
+          value={count("On track")}
           detail={`pacing ${wholePercent(thresholds.underpacing_below)}–${wholePercent(thresholds.overpacing_above)}`}
           status="On track"
         />
         {daily && (
           <KpiCard
             label={`Delivered on ${formatDate(daily.date, false)}`}
-            value={formatNumber(daily.impressions)}
+            value={daily.impressions}
             detail="impressions, all campaigns"
             delta={<DailyDelta totals={daily} />}
           />
         )}
         <KpiCard
           label="Booked vs projected"
-          value={formatPercent(totals.projectedPct)}
+          value={totals.projectedPct}
+          formatter={formatPercent}
           {...(daily ? {} : { className: "col-span-2 @xl:col-span-1" })}
           detail={
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 tabular-nums">

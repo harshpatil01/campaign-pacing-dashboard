@@ -70,11 +70,16 @@ function RefreshStamp({ asOf }: { asOf: string }) {
     <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
       {fromToday === true && (
         <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+          <span aria-hidden="true" className="refresh-dot refresh-dot-today h-1.5 w-1.5 shrink-0 rounded-full bg-status-ok" />
           Updated today
         </span>
       )}
-      {fromToday === false && <span>Last update {formatDate(asOf)}</span>}
+      {fromToday === false && (
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-neutral" />
+          Last update {formatDate(asOf)}
+        </span>
+      )}
       {fromToday !== null && <span aria-hidden="true">·</span>}
       <span className="tabular-nums">
         <span className="hidden sm:inline">Last refreshed </span>

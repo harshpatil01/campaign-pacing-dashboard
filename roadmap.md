@@ -4,3 +4,5 @@
 - [x] Ops Copilot drawer: one stateless server function, validated answers with rule-based fallback, 5 questions per session, footer line; test and check laptop, phone and dark mode.
 - [x] Show the last seven delivery days in table sparklines and shade observed detail-chart gaps; preserve data logic, Copilot, refresh text and tests.
 - [x] Verify chart shading and existing tests in light/dark mode and phone/laptop layouts.
+- [x] Add the approved today-only status pulse, one-time chart/sparkline draw-in and KPI count-up with reduced-motion support.
+- [x] Verify normal/reduced motion, filtering, exact final values and all unchanged existing tests.

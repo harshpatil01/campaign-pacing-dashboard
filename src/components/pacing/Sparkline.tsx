@@ -1,10 +1,12 @@
 import type { DailyPoint } from "@/lib/pacing";
+import { useEntranceMotion } from "@/hooks/use-entrance-motion";
 
 const WIDTH = 64;
 const HEIGHT = 16;
 
 /** Tiny line of daily impressions, scaled to the campaign's own peak day. */
 export function Sparkline({ daily, label }: { daily: DailyPoint[]; label: string }) {
+  const animate = useEntranceMotion(600, `sparkline:${label}`);
   if (daily.length < 2) {
     return <span className="text-muted-foreground">–</span>;
   }
@@ -27,6 +29,8 @@ export function Sparkline({ daily, label }: { daily: DailyPoint[]; label: string
       className="inline-block text-chart-1"
     >
       <polyline
+        className={animate ? "sparkline-draw" : undefined}
+        pathLength={1}
         points={points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}
         fill="none"
         stroke="currentColor"

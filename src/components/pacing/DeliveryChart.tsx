@@ -1,3 +1,6 @@
+import { useMemo } from "react";
+import { useEntranceMotion } from "@/hooks/use-entrance-motion";
+
 import {
   CartesianGrid,
   Customized,
@@ -119,7 +122,8 @@ function ChartTooltip({
 type Props = { campaign: Campaign; daily: DailyPoint[]; asOf: string };
 
 export function DeliveryChart({ campaign, daily, asOf }: Props) {
-  const series = buildChartSeries(campaign, daily);
+  const series = useMemo(() => buildChartSeries(campaign, daily), [campaign, daily]);
+  const animate = useEntranceMotion(800);
   const styles = seriesStyles(campaign);
   const showAsOf = asOf > campaign.start_date && asOf < campaign.end_date;
   const axisTick = { fill: "var(--muted-foreground)", fontSize: 12 };
@@ -147,7 +151,7 @@ export function DeliveryChart({ campaign, daily, asOf }: Props) {
         </ul>
       </div>
       <div className="h-60 w-full sm:h-72">
-        <ResponsiveContainer width="100%" height="100%">
+        {animate !== null && <ResponsiveContainer width="100%" height="100%">
           <LineChart data={series} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--border)" strokeOpacity={0.7} vertical={false} />
             <Customized component={<DeliveryGap />} />
@@ -185,7 +189,10 @@ export function DeliveryChart({ campaign, daily, asOf }: Props) {
               strokeDasharray={styles.target.dash}
               dot={false}
               activeDot={false}
-              isAnimationActive={false}
+              isAnimationActive={animate}
+              animationDuration={700}
+              animationEasing="ease-out"
+              animationBegin={0}
             />
             <Line
               dataKey="projected"
@@ -196,7 +203,10 @@ export function DeliveryChart({ campaign, daily, asOf }: Props) {
               dot={false}
               activeDot={{ r: 3 }}
               connectNulls={false}
-              isAnimationActive={false}
+              isAnimationActive={animate}
+              animationDuration={700}
+              animationEasing="ease-out"
+              animationBegin={0}
             />
             <Line
               dataKey="delivered"
@@ -205,10 +215,13 @@ export function DeliveryChart({ campaign, daily, asOf }: Props) {
               dot={false}
               activeDot={{ r: 3.5 }}
               connectNulls={false}
-              isAnimationActive={false}
+              isAnimationActive={animate}
+              animationDuration={700}
+              animationEasing="ease-out"
+              animationBegin={0}
             />
           </LineChart>
-        </ResponsiveContainer>
+        </ResponsiveContainer>}
       </div>
       {daily.length === 0 && (
         <p className="mt-2 text-xs text-muted-foreground">No impressions delivered yet.</p>
