@@ -37,13 +37,16 @@ use the editor.
 - Status colours are semantic tokens (`--status-*` in `src/styles.css`) mapped per status in `src/components/pacing/status-styles.ts`; add new statuses there.
 - Dashboard UI lives in small components under `src/components/pacing/`; pure logic (formatting, filtering, chart series) lives in `src/lib/pacing.ts` with tests in `src/test/pacing.test.ts`.
 - Theme: light is the default; dark mode is the `.dark` class on <html>, set before paint by the inline THEME_SCRIPT in `__root.tsx` from localStorage "theme" and toggled by `ThemeToggle` (reads it only after hydration to avoid a mismatch).
-- Every colour, light and dark, is a token in `src/styles.css` (incl. `--topbar*`, `--overlay`, `--zebra`); components never use raw colour utilities.
+- Every colour, light and dark, is a token in `src/styles.css` (incl. `--sidebar*`, `--overlay`, `--zebra`); components never use raw colour utilities.
 - The brand mark in `BrandMark.tsx` and `public/favicon.svg` share one shape; change both together.
 - PDF exports are generated in the browser from a snapshot of visible campaigns via `src/lib/pacing-pdf.ts`; lazy-load the PDF libraries, use embedded fonts and CSS report tokens, and prepare the Blob before the download click to preserve mobile user activation.
 - CSV and XLSX exports use `src/lib/pacing-spreadsheet.ts` with the same visible snapshot; preserve pipeline values and row order, escape CSV text against formula injection, and lazy-load ExcelJS for native numeric spreadsheet cells without formulas.
 - All export formats use the shared `src/lib/download.ts` ready-Blob delivery helper so file MIME types and mobile share/download behavior stay consistent.
 - The `/alerts` page only displays the Python pipeline's sample output (`docs/sample-alert/` on GitHub) via the queries and parsers in `src/lib/alerts.ts`; real alert sending stays in the Python repo and GitHub Actions, so the app stays backend-free (user decision).
-- Alerts UI lives in `src/components/alerts/`; both pages share `AppShell` (top bar with Dashboard/Alerts tabs) from `src/components/pacing/AppShell.tsx`.
+- Alerts UI lives in `src/components/alerts/`; both pages share `AppShell` (collapsible `AppSidebar` + compact `AppTopBar`) from `src/components/pacing/`; `SidebarProvider` sits in `__root.tsx` so the collapsed state survives page changes (tablets start collapsed).
+- Layout inside the page column uses container queries (`@container`, `@4xl:` etc.), not viewport breakpoints, because the sidebar's width varies.
+- Type scale is 12/13/14/16/20/24 (`text-xs`, `text-md` token, `text-sm`, `text-base`, `text-xl`, `text-2xl`); no arbitrary `text-[Npx]` sizes.
+- KPI deltas come only from the daily series (`summarizeDailyDelivery`); counts without history get no delta. "Updated today" compares `as_of` with today's UTC date after hydration.
 - The shared top bar receives simulated-live metadata from the pacing report; Alerts reads that query non-blockingly so optional badge metadata cannot prevent sample alerts from loading.
 - Fetched email HTML renders only through `srcDoc` in an iframe with an empty `sandbox` (no scripts); Teams cards are normalised to a typed tree first and only http(s) `Action.OpenUrl` links render, so remote content can never run code.
 - Ops Copilot: the server fetches pacing.json itself (never trusts a client copy) and sends the model a compact one-decimal-percent view; model output must pass `validateModelAnswer` in `src/lib/copilot.ts` (known campaign IDs, percentages only from the data or thresholds), else retry once, then `buildFallbackAnswer` ("Rule-based summary"). Unvalidated model text never reaches the UI.

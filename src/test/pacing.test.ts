@@ -8,6 +8,8 @@ import {
   formatPercent,
   parseSimulatedLive,
   summarizeActiveDelivery,
+  summarizeDailyDelivery,
+  isReportFromToday,
   type Campaign,
 } from "@/lib/pacing";
 
@@ -115,5 +117,46 @@ describe("summarizeActiveDelivery", () => {
 
   it("returns no percentage when nothing is live", () => {
     expect(summarizeActiveDelivery([]).projectedPct).toBeNull();
+  });
+});
+
+describe("summarizeDailyDelivery", () => {
+  it("sums the latest day over all campaigns and compares it with the day before", () => {
+    const result = summarizeDailyDelivery({
+      C1: [
+        { date: "2026-11-28", impressions: 100, cumulative: 100 },
+        { date: "2026-11-29", impressions: 150, cumulative: 250 },
+      ],
+      C2: [
+        { date: "2026-11-28", impressions: 100, cumulative: 100 },
+        { date: "2026-11-29", impressions: 70, cumulative: 170 },
+      ],
+    });
+    expect(result).toEqual({
+      date: "2026-11-29",
+      impressions: 220,
+      previous: { date: "2026-11-28", impressions: 200, change: 20, changePct: 0.1 },
+    });
+  });
+
+  it("omits the comparison when the previous calendar day is missing", () => {
+    const result = summarizeDailyDelivery({
+      C1: [
+        { date: "2026-11-26", impressions: 100, cumulative: 100 },
+        { date: "2026-11-29", impressions: 150, cumulative: 250 },
+      ],
+    });
+    expect(result?.previous).toBeNull();
+  });
+
+  it("returns null when there is no daily data", () => {
+    expect(summarizeDailyDelivery({})).toBeNull();
+  });
+});
+
+describe("isReportFromToday", () => {
+  it("matches the report date against today's UTC date", () => {
+    expect(isReportFromToday("2026-11-30", new Date("2026-11-30T23:59:00Z"))).toBe(true);
+    expect(isReportFromToday("2026-11-29", new Date("2026-11-30T00:01:00Z"))).toBe(false);
   });
 });

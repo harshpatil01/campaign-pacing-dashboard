@@ -15,7 +15,7 @@ type Props = {
 function Figure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="text-sm font-medium tabular-nums text-foreground">{children}</dd>
     </div>
   );
@@ -24,14 +24,14 @@ function Figure({ label, children }: { label: string; children: ReactNode }) {
 /** Phone layout of the campaign table: one compact card per campaign. */
 export function CampaignCardList({ campaigns, daily, onSelect }: Props) {
   return (
-    <ul className="grid gap-2 sm:grid-cols-2 lg:hidden">
+    <ul className="grid gap-2 @2xl:grid-cols-2 @4xl:hidden">
       {campaigns.map((campaign) => (
-        <li key={campaign.campaign_id} className="overflow-hidden rounded-md border border-border bg-card">
+        <li key={campaign.campaign_id} className="overflow-hidden rounded-md border border-border bg-card shadow-xs">
           <button
             type="button"
             onClick={() => onSelect(campaign.campaign_id)}
             className={cn(
-              "w-full border-l-[3px] px-3.5 py-3 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-hidden",
+              "w-full border-l-2 px-3.5 py-3 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-hidden",
               campaign.status === "At risk" ? "border-l-status-risk/60" : "border-l-transparent",
             )}
           >

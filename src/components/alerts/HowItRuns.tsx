@@ -17,7 +17,7 @@ export function HowItRuns() {
       <h2 id="how-it-runs-heading" className="text-sm font-semibold text-foreground">
         How it runs
       </h2>
-      <div className="rounded-md border border-border bg-card px-4 py-3.5">
+      <div className="rounded-md border border-border bg-card p-4 shadow-xs">
         <ul className="space-y-2.5 text-sm">
           {STEPS.map(({ icon: Icon, text }) => (
             <li key={text} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-2.5 leading-5">
