@@ -105,8 +105,8 @@ export function CampaignTable({ campaigns, daily, onSelect }: Props) {
                 <td className={numberCell}>{formatPercent(campaign.projected_pct)}</td>
                 <td className={`${numberCell} hidden @5xl:table-cell`}>
                   <Sparkline
-                    daily={daily[campaign.campaign_id] ?? []}
-                    label={`Daily impressions for ${campaign.campaign_name}`}
+                    daily={(daily[campaign.campaign_id] ?? []).slice(-7)}
+                    label={`Last 7 days delivery for ${campaign.campaign_name}`}
                   />
                 </td>
                 <td className={`${numberCell} pr-4`}>{campaign.days_remaining}</td>

@@ -1,5 +1,6 @@
 import {
   CartesianGrid,
+  Customized,
   Line,
   LineChart,
   ReferenceLine,
@@ -39,6 +40,50 @@ function LineSwatch({ stroke, dash }: { stroke: string; dash?: string | undefine
     <svg width="18" height="8" aria-hidden="true" className="shrink-0">
       <line x1="1" y1="4" x2="17" y2="4" stroke={stroke} strokeWidth="2" strokeDasharray={dash} strokeLinecap="round" />
     </svg>
+  );
+}
+
+type PlotPoint = { x: number; y: number | null };
+type GapProps = {
+  formattedGraphicalItems?: {
+    item: { props: { dataKey?: string } };
+    props: { points?: PlotPoint[] };
+  }[];
+};
+
+/** Fill only observed delivery, splitting each strip exactly where the lines cross. */
+function DeliveryGap({ formattedGraphicalItems = [] }: GapProps) {
+  const actual = formattedGraphicalItems.find((entry) => entry.item.props.dataKey === "delivered")?.props.points ?? [];
+  const target = formattedGraphicalItems.find((entry) => entry.item.props.dataKey === "target")?.props.points ?? [];
+
+  return (
+    <g aria-hidden="true" pointerEvents="none" fillOpacity={0.12}>
+      {actual.slice(1).map((end, index) => {
+        const start = actual[index];
+        const targetStart = target[index];
+        const targetEnd = target[index + 1];
+        if (!start || !targetStart || !targetEnd || start.y === null || end.y === null || targetStart.y === null || targetEnd.y === null) return null;
+        const startGap = start.y - targetStart.y;
+        const endGap = end.y - targetEnd.y;
+        const startFill = startGap > 0 ? "var(--status-risk)" : "var(--status-ok)";
+        const endFill = endGap > 0 ? "var(--status-risk)" : "var(--status-ok)";
+
+        if (startGap * endGap < 0) {
+          const fraction = startGap / (startGap - endGap);
+          const x = start.x + fraction * (end.x - start.x);
+          const y = start.y + fraction * (end.y - start.y);
+          return (
+            <g key={index}>
+              <polygon fill={startFill} points={`${start.x},${start.y} ${x},${y} ${targetStart.x},${targetStart.y}`} />
+              <polygon fill={endFill} points={`${x},${y} ${end.x},${end.y} ${targetEnd.x},${targetEnd.y}`} />
+            </g>
+          );
+        }
+        return (
+          <polygon key={index} fill={startGap === 0 ? endFill : startFill} points={`${start.x},${start.y} ${end.x},${end.y} ${targetEnd.x},${targetEnd.y} ${targetStart.x},${targetStart.y}`} />
+        );
+      })}
+    </g>
   );
 }
 
@@ -92,12 +137,20 @@ export function DeliveryChart({ campaign, daily, asOf }: Props) {
               {styles[key].label}
             </li>
           ))}
+          <li className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="flex h-2 w-[18px] shrink-0 overflow-hidden rounded-xs">
+              <span className="w-1/2 bg-status-risk/15" />
+              <span className="w-1/2 bg-status-ok/15" />
+            </span>
+            Gap vs. even delivery
+          </li>
         </ul>
       </div>
       <div className="h-60 w-full sm:h-72">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={series} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--border)" strokeOpacity={0.7} vertical={false} />
+            <Customized component={<DeliveryGap />} />
             <XAxis
               dataKey="date"
               tickFormatter={(date: string) => formatDate(date, false)}
