@@ -195,3 +195,57 @@ export function summarizeActiveDelivery(campaigns: Campaign[]): ActiveDeliveryTo
     projectedPct: booked > 0 ? projected / booked : null,
   };
 }
+
+// ---------- Day-over-day delivery ----------
+
+export type DailyDeliveryTotals = {
+  /** Latest date in the daily series (delivery runs one day behind as_of). */
+  date: string;
+  impressions: number;
+  /** The calendar day before `date`; null when the series has no row for it. */
+  previous: { date: string; impressions: number; change: number; changePct: number | null } | null;
+};
+
+function previousIsoDay(isoDate: string): string {
+  const day = new Date(`${isoDate}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - 1);
+  return day.toISOString().slice(0, 10);
+}
+
+/**
+ * Impressions delivered on the latest day of the daily series, summed over every campaign,
+ * compared with the calendar day before. Returns null when there is no daily data.
+ */
+export function summarizeDailyDelivery(daily: Record<string, DailyPoint[]>): DailyDeliveryTotals | null {
+  const byDate = new Map<string, number>();
+  for (const points of Object.values(daily)) {
+    for (const point of points) {
+      byDate.set(point.date, (byDate.get(point.date) ?? 0) + point.impressions);
+    }
+  }
+  const latest = [...byDate.keys()].sort().at(-1);
+  if (latest === undefined) return null;
+  const impressions = byDate.get(latest) ?? 0;
+  const previousDate = previousIsoDay(latest);
+  const previousImpressions = byDate.get(previousDate);
+  return {
+    date: latest,
+    impressions,
+    previous:
+      previousImpressions === undefined
+        ? null
+        : {
+            date: previousDate,
+            impressions: previousImpressions,
+            change: impressions - previousImpressions,
+            changePct: previousImpressions > 0 ? (impressions - previousImpressions) / previousImpressions : null,
+          },
+  };
+}
+
+// ---------- Report freshness ----------
+
+/** True when the report date (as_of) is today's date in UTC. */
+export function isReportFromToday(asOf: string, now: Date): boolean {
+  return asOf === now.toISOString().slice(0, 10);
+}

@@ -17,7 +17,11 @@ import { DashboardFooter } from "@/components/pacing/DashboardFooter";
 import { AppShell as PageShell } from "@/components/pacing/AppShell";
 import { PageHeader } from "@/components/pacing/PageHeader";
 import { StatusOverview } from "@/components/pacing/StatusOverview";
-import { DashboardError, DashboardSkeleton } from "@/components/pacing/DashboardStates";
+import {
+  DashboardError,
+  DashboardSkeleton,
+  NoMatchingCampaigns,
+} from "@/components/pacing/DashboardStates";
 import { KpiCards } from "@/components/pacing/KpiCards";
 import { StatusRules } from "@/components/pacing/StatusRules";
 import { filterCampaigns, pacingReportQuery, type CampaignFilters } from "@/lib/pacing";
@@ -33,6 +37,7 @@ const searchSchema = z.object({
 });
 
 const PAGE_TITLE = "Campaign Pacing Monitor";
+const PAGE_HEADING = "Campaign delivery";
 const PAGE_DESCRIPTION =
   "Daily check of which ad campaigns will miss their booked impressions or deliver too fast.";
 
@@ -53,14 +58,14 @@ export const Route = createFileRoute("/")({
   pendingMs: 150,
   pendingComponent: PendingPage,
   errorComponent: ErrorPage,
-  notFoundComponent: () => <PageShell>Not found.</PageShell>,
+  notFoundComponent: () => <PageShell title={PAGE_HEADING}>Not found.</PageShell>,
   component: Dashboard,
 });
 
 function PendingPage() {
   return (
-    <PageShell>
-      <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Campaign delivery</h1>
+    <PageShell title={PAGE_HEADING}>
+      <PageHeader />
       <DashboardSkeleton />
     </PageShell>
   );
@@ -69,8 +74,8 @@ function PendingPage() {
 function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
-    <PageShell>
-      <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Campaign delivery</h1>
+    <PageShell title={PAGE_HEADING}>
+      <PageHeader />
       <DashboardError
         message={error instanceof Error ? error.message : "Unknown error."}
         onRetry={() => {
@@ -87,7 +92,11 @@ function Dashboard() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  const filters: CampaignFilters = { status: search.status, format: search.format, query: search.q };
+  const filters: CampaignFilters = {
+    status: search.status,
+    format: search.format,
+    query: search.q,
+  };
   const formats = useMemo(
     () => [...new Set(report.campaigns.map((campaign) => campaign.format))].sort(),
     [report.campaigns],
@@ -115,8 +124,13 @@ function Dashboard() {
   const isFiltered = filters.status !== "all" || filters.format !== "all" || filters.query !== "";
 
   return (
-    <PageShell asOf={report.as_of} simulatedLive={report.simulated_live ?? false} note={report.note}>
-      <PageHeader asOf={report.as_of} />
+    <PageShell
+      title={PAGE_HEADING}
+      asOf={report.as_of}
+      simulatedLive={report.simulated_live ?? false}
+      note={report.note}
+    >
+      <PageHeader />
       <KpiCards report={report} />
 
       <section aria-labelledby="campaigns-heading" className="space-y-3">
@@ -126,11 +140,16 @@ function Dashboard() {
               <h2 id="campaigns-heading" className="text-sm font-semibold text-foreground">
                 Campaigns
               </h2>
-              <CampaignExport asOf={report.as_of} campaigns={visibleCampaigns} totalCampaigns={report.campaigns.length} filters={filters} />
+              <CampaignExport
+                asOf={report.as_of}
+                campaigns={visibleCampaigns}
+                totalCampaigns={report.campaigns.length}
+                filters={filters}
+              />
             </div>
             <p className="text-xs text-muted-foreground">
-              {visibleCampaigns.length} of {report.campaigns.length} · most urgent first · select a row
-              for delivery detail
+              {visibleCampaigns.length} of {report.campaigns.length} · most urgent first · select a
+              row for delivery detail
             </p>
           </div>
           <CampaignFiltersBar filters={filters} formats={formats} onChange={updateFilters} />
@@ -143,23 +162,25 @@ function Dashboard() {
         />
 
         {visibleCampaigns.length > 0 ? (
-          <>
-            <CampaignTable campaigns={visibleCampaigns} daily={report.daily} onSelect={selectCampaign} />
-            <CampaignCardList campaigns={visibleCampaigns} daily={report.daily} onSelect={selectCampaign} />
-          </>
-        ) : (
-          <div className="rounded-md border border-dashed border-border bg-card px-4 py-10 text-center">
-            <p className="text-sm text-muted-foreground">No campaigns match these filters.</p>
-            {isFiltered && (
-              <button
-                type="button"
-                onClick={() => updateFilters({ status: "all", format: "all", query: "" })}
-                className="mt-3 text-sm font-medium text-primary underline underline-offset-4"
-              >
-                Clear filters
-              </button>
-            )}
+          // Table or cards by the page column's width (the sidebar takes space), not the window's.
+          <div className="@container">
+            <CampaignTable
+              campaigns={visibleCampaigns}
+              daily={report.daily}
+              onSelect={selectCampaign}
+            />
+            <CampaignCardList
+              campaigns={visibleCampaigns}
+              daily={report.daily}
+              onSelect={selectCampaign}
+            />
           </div>
+        ) : (
+          <NoMatchingCampaigns
+            {...(isFiltered && {
+              onClear: () => updateFilters({ status: "all", format: "all", query: "" }),
+            })}
+          />
         )}
       </section>
 

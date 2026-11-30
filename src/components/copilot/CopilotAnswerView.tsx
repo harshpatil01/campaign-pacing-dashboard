@@ -13,7 +13,7 @@ function CampaignChip({ id, answer, onOpenCampaign }: { id: string; answer: Copi
       type="button"
       onClick={() => onOpenCampaign(id)}
       title={`Open ${name}`}
-      className="mx-0.5 inline-flex max-w-full items-center rounded border border-border bg-secondary px-1.5 py-px align-baseline text-[11px] font-medium text-secondary-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      className="mx-0.5 inline-flex max-w-full items-center rounded border border-border bg-secondary px-1.5 py-px align-baseline text-xs font-medium text-secondary-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <span className="truncate">{name}</span>
     </button>
@@ -53,7 +53,7 @@ export function CopilotAnswerView({ answer, onOpenCampaign }: Props) {
   return (
     <div className="space-y-2.5">
       {answer.source === "rules" && (
-        <span className="inline-flex rounded border border-border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+        <span className="inline-flex rounded border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
           Rule-based summary
         </span>
       )}
@@ -87,7 +87,7 @@ export function CopilotAnswerView({ answer, onOpenCampaign }: Props) {
         </ol>
       )}
 
-      <p className="text-[11px] leading-snug text-muted-foreground">
+      <p className="text-xs leading-snug text-muted-foreground">
         {answer.source === "ai"
           ? `Based on today's simulated data (as of ${asOf}). AI-generated; check before acting.`
           : `Based on today's simulated data (as of ${asOf}). Built by rules from the data; check before acting.`}

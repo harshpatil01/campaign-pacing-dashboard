@@ -7,9 +7,9 @@ import { PreviewCard } from "./PreviewCard";
 
 const TEXT_SIZE = {
   small: "text-xs",
-  default: "text-[13px]",
-  medium: "text-[15px]",
-  large: "text-lg",
+  default: "text-md",
+  medium: "text-base",
+  large: "text-xl",
 } as const;
 
 /** Text lines starting with "- " become a bullet list; other lines stay paragraphs. */
@@ -57,7 +57,7 @@ function CardNodes({ nodes }: { nodes: CardNode[] }) {
         if (node.kind === "text") return <CardText key={index} node={node} />;
         if (node.kind === "facts")
           return (
-            <dl key={index} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-[13px] leading-5">
+            <dl key={index} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-md leading-5">
               {node.facts.map((fact, factIndex) => (
                 <div key={factIndex} className="contents">
                   <dt className="font-semibold text-foreground">{fact.title}</dt>
@@ -88,7 +88,7 @@ export function TeamsCardPreview({ card }: { card: TeamsCard }) {
       <div className="flex-1 bg-muted/50 p-4">
         {/* Generic chat-message header: sender initials, name and time. */}
         <div className="mb-2 flex items-center gap-2">
-          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground" aria-hidden="true">
+          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground" aria-hidden="true">
             PM
           </span>
           <p className="min-w-0 truncate text-xs">
@@ -106,7 +106,7 @@ export function TeamsCardPreview({ card }: { card: TeamsCard }) {
                   href={action.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-[13px] font-medium text-foreground transition-colors hover:bg-accent"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-md font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   {action.title}
                   <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />

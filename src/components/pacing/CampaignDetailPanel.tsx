@@ -23,9 +23,9 @@ type Props = {
 
 function Metric({ label, value, tone }: { label: string; value: string; tone?: string | undefined }) {
   return (
-    <div className="min-w-0 bg-card px-3 py-2.5">
-      <dt className="truncate text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-0.5 truncate text-sm font-semibold tabular-nums text-foreground", tone)}>{value}</dd>
+    <div className="min-w-0 bg-card px-3 py-3">
+      <dt className="truncate text-xs font-medium text-muted-foreground">{label}</dt>
+      <dd className={cn("mt-1 truncate text-base font-semibold leading-6 tabular-nums text-foreground", tone)}>{value}</dd>
     </div>
   );
 }
@@ -52,7 +52,7 @@ export function CampaignDetailPanel({ campaign, daily, asOf, runRateDays, onClos
                 <StatusPill status={shown.status} />
                 <span className="text-xs text-muted-foreground">{shown.campaign_id}</span>
               </div>
-              <SheetTitle className="break-words text-lg font-semibold leading-snug text-foreground">
+              <SheetTitle className="break-words text-xl font-semibold leading-7 tracking-tight text-foreground">
                 {shown.campaign_name}
               </SheetTitle>
               <SheetDescription className="text-xs">
@@ -62,7 +62,7 @@ export function CampaignDetailPanel({ campaign, daily, asOf, runRateDays, onClos
             </SheetHeader>
 
             <div className="space-y-4 px-4 py-4 sm:px-6">
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-5">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border shadow-xs sm:grid-cols-5">
                 <Metric label="Booked" value={formatNumber(shown.booked_impressions)} />
                 <Metric label="Delivered" value={formatNumber(shown.delivered)} />
                 <Metric label="Expected to date" value={formatNumber(shown.expected_to_date)} />

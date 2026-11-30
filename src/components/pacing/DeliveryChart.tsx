@@ -77,12 +77,12 @@ export function DeliveryChart({ campaign, daily, asOf }: Props) {
   const series = buildChartSeries(campaign, daily);
   const styles = seriesStyles(campaign);
   const showAsOf = asOf > campaign.start_date && asOf < campaign.end_date;
-  const axisTick = { fill: "var(--muted-foreground)", fontSize: 11 };
+  const axisTick = { fill: "var(--muted-foreground)", fontSize: 12 };
 
   return (
-    <figure className="min-w-0 rounded-md border border-border bg-card p-3 sm:p-4">
+    <figure className="min-w-0 rounded-md border border-border bg-card p-4 shadow-xs">
       <div className="mb-3 grid grid-cols-1 gap-2 sm:flex sm:items-center sm:justify-between">
-        <figcaption className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+        <figcaption className="text-md font-medium text-foreground">
           Cumulative impressions
         </figcaption>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -122,7 +122,7 @@ export function DeliveryChart({ campaign, daily, asOf }: Props) {
                 x={asOf}
                 stroke="var(--muted-foreground)"
                 strokeOpacity={0.35}
-                label={{ value: "As of", position: "insideTopLeft", fill: "var(--muted-foreground)", fontSize: 10 }}
+                label={{ value: "As of", position: "insideTopLeft", fill: "var(--muted-foreground)", fontSize: 12 }}
               />
             )}
             <Line

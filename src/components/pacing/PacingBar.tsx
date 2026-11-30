@@ -13,9 +13,9 @@ export function PacingBar({ pacing, status, className }: Props) {
 
   return (
     <div className={cn("flex items-center justify-end gap-2", className)}>
-      <div className="relative h-1.5 w-14 shrink-0 rounded-full bg-muted" aria-hidden="true">
+      <div className="relative h-1 w-14 shrink-0 rounded-full bg-muted" aria-hidden="true">
         <div className={cn("h-full rounded-full", STATUS_STYLES[status].dot)} style={{ width: `${fill}%` }} />
-        <span className="absolute -top-0.5 h-2.5 w-px bg-foreground/50" style={{ left: TARGET_POSITION }} />
+        <span className="absolute -top-1 h-3 w-px bg-foreground/45" style={{ left: TARGET_POSITION }} />
       </div>
       <span className="w-12 text-right tabular-nums">{formatPercent(pacing)}</span>
     </div>

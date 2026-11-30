@@ -1,7 +1,7 @@
 import type { DailyPoint } from "@/lib/pacing";
 
-const WIDTH = 72;
-const HEIGHT = 20;
+const WIDTH = 64;
+const HEIGHT = 16;
 
 /** Tiny line of daily impressions, scaled to the campaign's own peak day. */
 export function Sparkline({ daily, label }: { daily: DailyPoint[]; label: string }) {
@@ -30,12 +30,12 @@ export function Sparkline({ daily, label }: { daily: DailyPoint[]; label: string
         points={points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.25"
+        strokeWidth="1"
         strokeLinejoin="round"
         strokeLinecap="round"
         opacity="0.8"
       />
-      {last && <circle cx={last[0]} cy={last[1]} r="1.75" fill="currentColor" />}
+      {last && <circle cx={last[0]} cy={last[1]} r="1.5" fill="currentColor" />}
     </svg>
   );
 }

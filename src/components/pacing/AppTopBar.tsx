@@ -1,87 +1,103 @@
-import { Link } from "@tanstack/react-router";
+import { useHydrated } from "@tanstack/react-router";
 
-import { formatDate } from "@/lib/pacing";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-
+import { formatDate, isReportFromToday } from "@/lib/pacing";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { CopilotButton } from "@/components/copilot/CopilotButton";
 
-import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
-const TAB_CLASS =
-  "inline-flex items-center border-b-2 px-2 text-[13px] font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-topbar-muted";
+/** Time of the pipeline's daily data refresh, as stated by the project owner. */
+const DAILY_REFRESH_LABEL = "05:00 UTC";
 
-function NavTab({ to, label }: { to: "/" | "/alerts"; label: string }) {
-  return (
-    <Link
-      to={to}
-      activeOptions={{ exact: true, includeSearch: false }}
-      className={TAB_CLASS}
-      activeProps={{ className: "border-topbar-foreground text-topbar-foreground", "aria-current": "page" }}
-      inactiveProps={{ className: "border-transparent text-topbar-muted hover:text-topbar-foreground" }}
-    >
-      {label}
-    </Link>
-  );
-}
+const BADGE =
+  "inline-flex shrink-0 items-center gap-1.5 rounded border border-border bg-muted px-1.5 text-xs font-medium leading-5 text-muted-foreground";
 
-export function AppTopBar({ asOf, simulatedLive = false, note = "" }: {
+/**
+ * Compact page header. A container query (the page column, not the window, since the sidebar
+ * takes space) puts the report metadata under the title when wide, or on its own row when narrow.
+ */
+export function AppTopBar({
+  title,
+  asOf,
+  simulatedLive = false,
+  note = "",
+}: {
+  title: string;
   asOf?: string;
   simulatedLive?: boolean;
   note?: string;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-topbar-border bg-topbar text-topbar-foreground">
-      {/* Phones: brand and controls on one row, tabs underneath. sm and up: one row. */}
-      <div className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:flex sm:min-h-11 sm:flex-wrap sm:px-6">
-        <div className="flex h-11 min-w-0 items-center gap-2 sm:h-auto">
-          <BrandMark className="h-5 w-5 shrink-0" />
-          <span className="truncate text-sm font-semibold tracking-tight">Pacing Monitor</span>
+    <header className="@container sticky top-0 z-20 border-b border-border bg-card">
+      <div className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-2 sm:px-6 @4xl:gap-y-0">
+        <div className="col-start-1 row-start-1 flex items-center gap-3 @4xl:row-span-2">
+          <SidebarTrigger
+            aria-label="Toggle navigation"
+            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+          />
+          <span className="h-5 w-px bg-border" aria-hidden="true" />
         </div>
-        <nav
-          aria-label="Main"
-          className="col-span-2 row-start-2 -mx-2 flex h-9 items-stretch gap-1 sm:mx-0 sm:ml-4 sm:h-full"
-        >
-          <NavTab to="/" label="Dashboard" />
-          <NavTab to="/alerts" label="Alerts" />
-        </nav>
-        <div className="flex shrink-0 items-center gap-2 sm:ml-auto sm:gap-3">
+        <h1 className="col-start-2 row-start-1 truncate text-base font-semibold leading-6 tracking-tight text-foreground">
+          {title}
+        </h1>
+        <div className="col-start-3 row-start-1 flex shrink-0 items-center gap-1.5 sm:gap-2 @4xl:row-span-2">
+          <ThemeToggle />
+          <CopilotButton />
+        </div>
+        <div className="col-span-3 col-start-1 row-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 @4xl:col-span-1 @4xl:col-start-2">
           {asOf && (
-            <span className="text-xs text-topbar-muted">
-              <span className="hidden sm:inline">Report date </span>
-              <span className="font-medium text-topbar-foreground">{formatDate(asOf)}</span>
+            <span className="text-xs text-muted-foreground">
+              As of{" "}
+              <span className="font-medium tabular-nums text-foreground">{formatDate(asOf)}</span>
             </span>
           )}
-          <span className="hidden rounded border border-topbar-border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-topbar-muted sm:inline">
-            Synthetic data
-          </span>
-          {simulatedLive && <span className="hidden sm:inline-flex"><LiveBadge note={note} /></span>}
-          <CopilotButton />
-          <span className="h-4 w-px bg-topbar-border" aria-hidden="true" />
-          <ThemeToggle />
+          {asOf && <RefreshStamp asOf={asOf} />}
+          <span className={BADGE}>Synthetic data</span>
+          {simulatedLive && <LiveBadge note={note} />}
         </div>
       </div>
-      {simulatedLive && (
-        <div className="mx-auto max-w-[1400px] px-4 pb-2 sm:hidden">
-          <LiveBadge note={note} compact />
-        </div>
-      )}
     </header>
   );
 }
 
-function LiveBadge({ note, compact = false }: { note: string; compact?: boolean }) {
+/** "Updated today" only when as_of is today's UTC date; read after hydration so markup matches. */
+function RefreshStamp({ asOf }: { asOf: string }) {
+  const hydrated = useHydrated();
+  const fromToday = hydrated ? isReportFromToday(asOf, new Date()) : null;
+
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span tabIndex={0} className="inline-flex shrink-0 items-center gap-1.5 rounded border border-topbar-border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-topbar-muted">
-            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-topbar-muted" />
-            {compact ? "Refreshed daily" : "Simulated live data · refreshed daily"}
-          </span>
-        </TooltipTrigger>
-        <TooltipContent className="max-w-[280px] whitespace-normal">{note}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+      {fromToday === true && (
+        <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+          Updated today
+        </span>
+      )}
+      {fromToday === false && <span>Last update {formatDate(asOf)}</span>}
+      {fromToday !== null && <span aria-hidden="true">·</span>}
+      <span className="tabular-nums">
+        <span className="hidden sm:inline">Last refreshed </span>
+        {DAILY_REFRESH_LABEL}
+      </span>
+    </span>
+  );
+}
+
+function LiveBadge({ note }: { note: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0} className={BADGE}>
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground"
+          />
+          <span className="sm:hidden">Refreshed daily</span>
+          <span className="hidden sm:inline">Simulated live data · refreshed daily</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-[280px] whitespace-normal">{note}</TooltipContent>
+    </Tooltip>
   );
 }

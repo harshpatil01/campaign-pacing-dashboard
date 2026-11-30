@@ -8,15 +8,16 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { CopilotProvider } from "../components/copilot/CopilotProvider";
+import { SidebarProvider } from "../components/ui/sidebar";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen w-full items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
@@ -44,7 +45,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen w-full items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
@@ -85,12 +86,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Campaign Pacing Monitor" },
       {
         name: "description",
-        content: "Daily check of which ad campaigns will miss their booked impressions or deliver too fast.",
+        content:
+          "Daily check of which ad campaigns will miss their booked impressions or deliver too fast.",
       },
       { property: "og:title", content: "Campaign Pacing Monitor" },
       {
         property: "og:description",
-        content: "Daily check of which ad campaigns will miss their booked impressions or deliver too fast.",
+        content:
+          "Daily check of which ad campaigns will miss their booked impressions or deliver too fast.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -137,12 +140,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Sidebar starts expanded (matches the server render); tablets collapse it to icons after load.
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches)
+      setSidebarOpen(false);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CopilotProvider>
-        <Outlet />
+        {/* Here, not in AppShell, so the sidebar's collapsed state survives page changes. */}
+        <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
+          <Outlet />
+        </SidebarProvider>
       </CopilotProvider>
     </QueryClientProvider>
   );

@@ -164,7 +164,7 @@ export function CopilotDrawer({ open, onOpenChange }: { open: boolean; onOpenCha
                 type="button"
                 disabled={busy || limitReached}
                 onClick={() => send(prompt)}
-                className="rounded-full border border-border bg-background px-2.5 py-1 text-left text-xs text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                className="rounded-md border border-border bg-background px-2.5 py-1 text-left text-xs text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
               >
                 {prompt}
               </button>
@@ -188,7 +188,7 @@ export function CopilotDrawer({ open, onOpenChange }: { open: boolean; onOpenCha
                 <SendHorizontal />
               </Button>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
                 {limitReached
                   ? `You've used all ${SESSION_QUESTION_LIMIT} questions for this browser session.`

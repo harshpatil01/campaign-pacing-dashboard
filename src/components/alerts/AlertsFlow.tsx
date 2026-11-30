@@ -15,8 +15,8 @@ function FlowBox({ icon, title, detail, tone = "default", className }: FlowBoxPr
   return (
     <div
       className={cn(
-        "flex min-h-[4.25rem] min-w-0 items-center gap-2.5 rounded-md border bg-card px-3 py-2.5",
-        tone === "highlight" ? "border-primary/50 border-l-[3px] border-l-primary" : "border-border",
+        "flex min-h-[4.25rem] min-w-0 items-center gap-2.5 rounded-md border bg-background px-3 py-2.5",
+        tone === "highlight" ? "border-primary/40 border-l-2 border-l-primary" : "border-border",
         className,
       )}
     >
@@ -24,7 +24,7 @@ function FlowBox({ icon, title, detail, tone = "default", className }: FlowBoxPr
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-[13px] font-medium leading-5 text-foreground">{title}</p>
+        <p className="text-md font-medium leading-5 text-foreground">{title}</p>
         {detail && <p className="text-xs leading-4 text-muted-foreground">{detail}</p>}
       </div>
     </div>
@@ -48,7 +48,7 @@ const ICON = "h-4 w-4";
  */
 export function AlertsFlow() {
   return (
-    <figure className="rounded-md border border-border bg-card/40 p-4">
+    <figure className="rounded-md border border-border bg-card p-4 shadow-xs">
       <figcaption className="sr-only">
         Delivery data (CSV) goes into the Python pacing engine, which writes pacing.json and an Excel
         report. That output feeds this dashboard and the alert job in GitHub Actions, which sends an email
@@ -90,7 +90,7 @@ export function AlertsFlow() {
           tone="highlight"
           className="lg:col-start-5 lg:row-start-3"
         />
-        <p className="col-start-2 pt-1 text-[11px] leading-4 text-muted-foreground lg:col-start-5 lg:row-start-4">
+        <p className="col-start-2 pt-1 text-xs leading-4 text-muted-foreground lg:col-start-5 lg:row-start-4">
           Optional AI summary, used only if every campaign and percentage it mentions matches the report.
         </p>
         <FlowArrow rightOnDesktop className="col-start-2 lg:col-start-6 lg:row-start-3" />

@@ -37,17 +37,16 @@ export const Route = createFileRoute("/alerts")({
   pendingMs: 150,
   pendingComponent: AlertsPending,
   errorComponent: AlertsErrorPage,
-  notFoundComponent: () => <AppShell>Not found.</AppShell>,
+  notFoundComponent: () => <AppShell title="Alerts">Not found.</AppShell>,
   component: AlertsPage,
 });
 
 function AlertsIntro() {
   return (
     <div className="min-w-0">
-      <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Alerts</h1>
-      <p className="mt-0.5 max-w-3xl text-sm text-muted-foreground">
-        Flagged campaigns are pushed to the team every morning by the Python pipeline, so nobody has to
-        open the dashboard to find out something is wrong.
+      <p className="max-w-3xl text-sm text-muted-foreground">
+        Flagged campaigns are pushed to the team every morning by the Python pipeline, so nobody has
+        to open the dashboard to find out something is wrong.
       </p>
     </div>
   );
@@ -55,7 +54,7 @@ function AlertsIntro() {
 
 function AlertsPending() {
   return (
-    <AppShell>
+    <AppShell title="Alerts">
       <AlertsIntro />
       <AlertsFlow />
       <div role="status" aria-live="polite" className="space-y-3">
@@ -73,7 +72,7 @@ function AlertsPending() {
 function AlertsErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
-    <AppShell>
+    <AppShell title="Alerts">
       <AlertsIntro />
       <AlertsFlow />
       <DashboardError
@@ -96,7 +95,12 @@ function AlertsPage() {
   const { data: teamsCard } = useSuspenseQuery(alertTeamsCardQuery);
 
   return (
-    <AppShell simulatedLive={report?.simulated_live ?? false} note={report?.note ?? ""}>
+    <AppShell
+      title="Alerts"
+      {...(report ? { asOf: report.as_of } : {})}
+      simulatedLive={report?.simulated_live ?? false}
+      note={report?.note ?? ""}
+    >
       <AlertsIntro />
       <AlertsFlow />
       <TodaysAlert summary={summary} />

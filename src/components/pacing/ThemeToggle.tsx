@@ -27,7 +27,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label="Dark mode"
       aria-pressed={isDark}
-      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-topbar-muted transition-colors hover:bg-topbar-border/60 hover:text-topbar-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-topbar-muted"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
