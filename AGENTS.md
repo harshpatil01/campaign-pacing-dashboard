@@ -41,3 +41,6 @@ use the editor.
 - PDF exports are generated in the browser from a snapshot of visible campaigns via `src/lib/pacing-pdf.ts`; lazy-load the PDF libraries, use embedded fonts and CSS report tokens, and prepare the Blob before the download click to preserve mobile user activation.
 - CSV and XLSX exports use `src/lib/pacing-spreadsheet.ts` with the same visible snapshot; preserve pipeline values and row order, escape CSV text against formula injection, and lazy-load ExcelJS for native numeric spreadsheet cells without formulas.
 - All export formats use the shared `src/lib/download.ts` ready-Blob delivery helper so file MIME types and mobile share/download behavior stay consistent.
+- The `/alerts` page only displays the Python pipeline's sample output (`docs/sample-alert/` on GitHub) via the queries and parsers in `src/lib/alerts.ts`; real alert sending stays in the Python repo and GitHub Actions, so the app stays backend-free (user decision).
+- Alerts UI lives in `src/components/alerts/`; both pages share `AppShell` (top bar with Dashboard/Alerts tabs) from `src/components/pacing/AppShell.tsx`.
+- Fetched email HTML renders only through `srcDoc` in an iframe with an empty `sandbox` (no scripts); Teams cards are normalised to a typed tree first and only http(s) `Action.OpenUrl` links render, so remote content can never run code.

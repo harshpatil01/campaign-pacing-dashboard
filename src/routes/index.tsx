@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
@@ -14,7 +14,7 @@ import { CampaignFiltersBar } from "@/components/pacing/CampaignFiltersBar";
 import { CampaignTable } from "@/components/pacing/CampaignTable";
 import { CampaignExport } from "@/components/pacing/CampaignPdfExport";
 import { DashboardFooter } from "@/components/pacing/DashboardFooter";
-import { AppTopBar } from "@/components/pacing/AppTopBar";
+import { AppShell as PageShell } from "@/components/pacing/AppShell";
 import { PageHeader } from "@/components/pacing/PageHeader";
 import { StatusOverview } from "@/components/pacing/StatusOverview";
 import { DashboardError, DashboardSkeleton } from "@/components/pacing/DashboardStates";
@@ -56,15 +56,6 @@ export const Route = createFileRoute("/")({
   notFoundComponent: () => <PageShell>Not found.</PageShell>,
   component: Dashboard,
 });
-
-function PageShell({ asOf, children }: { asOf?: string; children: ReactNode }) {
-  return (
-    <div className="min-h-screen">
-      <AppTopBar {...(asOf ? { asOf } : {})} />
-      <main className="mx-auto max-w-[1400px] space-y-5 px-4 py-5 sm:px-6 sm:py-6">{children}</main>
-    </div>
-  );
-}
 
 function PendingPage() {
   return (

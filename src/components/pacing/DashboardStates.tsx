@@ -19,13 +19,23 @@ export function DashboardSkeleton() {
   );
 }
 
-export function DashboardError({ message, onRetry }: { message: string; onRetry: () => void }) {
+type DashboardErrorProps = {
+  message: string;
+  onRetry: () => void;
+  title?: string;
+  description?: string;
+};
+
+export function DashboardError({
+  message,
+  onRetry,
+  title = "Couldn't load the campaign data",
+  description = "The pacing report could not be fetched from GitHub. Check your connection and try again.",
+}: DashboardErrorProps) {
   return (
     <div role="alert" className="rounded-md border border-status-risk/30 bg-status-risk-soft p-6">
-      <h2 className="font-semibold text-status-risk">Couldn't load the campaign data</h2>
-      <p className="mt-1 text-sm text-foreground">
-        The pacing report could not be fetched from GitHub. Check your connection and try again.
-      </p>
+      <h2 className="font-semibold text-status-risk">{title}</h2>
+      <p className="mt-1 text-sm text-foreground">{description}</p>
       <p className="mt-1 text-xs text-muted-foreground">{message}</p>
       <button
         type="button"
