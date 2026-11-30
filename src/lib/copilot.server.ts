@@ -55,16 +55,8 @@ function callModel(input: CopilotInput, report: PacingReport) {
   });
 }
 
-function gatewayErrorMessage(error: GatewayError): string {
-  switch (error.code) {
-    case "rate_limited":
-      return "The Copilot is busy right now. Wait a minute and try again.";
-    case "payment_required":
-      return "The Copilot is unavailable because the AI usage allowance has run out.";
-    default:
-      return "The Copilot couldn't reach the AI service. Try again in a moment.";
-  }
-}
+// Errors where retrying cannot help (allowance used up) or should not hammer the gateway.
+const NO_RETRY_CODES = new Set(["payment_required", "rate_limited"]);
 
 /**
  * Stateless: fetches today's pacing data itself, asks the model, validates the answer and
@@ -85,10 +77,11 @@ export async function answerQuestion(input: CopilotInput): Promise<CopilotResult
       if (result.ok) return { ok: true, answer: result.answer };
       console.warn(`[copilot] answer failed validation (attempt ${attempt}): ${result.reason}`);
     } catch (error) {
-      if (!(error instanceof GatewayError)) throw error;
-      console.warn(`[copilot] gateway error (attempt ${attempt}): ${error.code}`, error.ids ?? {});
-      // A failed first call is shown as an error; a failed retry still gets the rule-based answer.
-      if (attempt === 1) return { ok: false, error: gatewayErrorMessage(error) };
+      // Any AI failure (allowance used up, rate limit, outage, unexpected error) degrades to the
+      // rule-based summary built from the data, so the Copilot never breaks and never needs a top-up.
+      const code = error instanceof GatewayError ? error.code : "unexpected";
+      console.warn(`[copilot] AI call failed (attempt ${attempt}): ${code}`);
+      if (NO_RETRY_CODES.has(code)) break;
     }
   }
   return { ok: true, answer: buildFallbackAnswer(report) };
