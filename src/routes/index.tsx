@@ -36,7 +36,7 @@ const searchSchema = z.object({
   campaign: z.string().default(searchDefaults.campaign).catch(searchDefaults.campaign),
 });
 
-const PAGE_TITLE = "Campaign Pacing Monitor";
+const PAGE_TITLE = "Campaign Pacing Monitor — interactive demo";
 const PAGE_HEADING = "Campaign delivery";
 const PAGE_DESCRIPTION =
   "Daily check of which ad campaigns will miss their booked impressions or deliver too fast.";
@@ -52,8 +52,10 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: PAGE_TITLE },
       { property: "og:description", content: PAGE_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://campaign-pacing-monitor.lovable.app" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://campaign-pacing-monitor.lovable.app" }],
   }),
   pendingMs: 150,
   pendingComponent: PendingPage,

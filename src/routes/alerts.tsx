@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { alertEmailQuery, alertSummaryQuery, alertTeamsCardQuery } from "@/lib/alerts";
 import { pacingReportQuery } from "@/lib/pacing";
 
-const PAGE_TITLE = "Alerts · Campaign Pacing Monitor";
+const PAGE_TITLE = "Alerts · Campaign Pacing Monitor — interactive demo";
 const PAGE_DESCRIPTION =
   "How the Python pipeline pushes flagged campaigns to the team every morning, with sample email and Teams previews.";
 
@@ -31,8 +31,10 @@ export const Route = createFileRoute("/alerts")({
       { property: "og:title", content: PAGE_TITLE },
       { property: "og:description", content: PAGE_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://campaign-pacing-monitor.lovable.app/alerts" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://campaign-pacing-monitor.lovable.app/alerts" }],
   }),
   pendingMs: 150,
   pendingComponent: AlertsPending,

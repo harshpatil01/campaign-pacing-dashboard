@@ -39,8 +39,8 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r-sidebar-border">
       <SidebarHeader className="h-14 flex-row items-center gap-2.5 border-b border-sidebar-border px-3 py-0">
         <BrandMark className="h-6 w-6" />
-        <span className="truncate text-sm font-semibold tracking-tight text-sidebar-primary group-data-[collapsible=icon]:hidden">
-          Pacing Monitor
+        <span className="min-w-0 text-sm font-semibold text-sidebar-primary group-data-[collapsible=icon]:hidden">
+          Campaign Pacing Monitor
         </span>
       </SidebarHeader>
 

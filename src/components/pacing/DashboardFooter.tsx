@@ -1,6 +1,6 @@
 export function DashboardFooter() {
   return (
-    <footer className="grid grid-cols-1 gap-1 border-t border-border pt-4 text-xs text-muted-foreground sm:flex sm:justify-between">
+    <footer className="space-y-1 border-t border-border pt-4 text-xs text-muted-foreground">
       <div className="space-y-1">
         <p>
           Pacing logic in Python; dashboard UI built with Lovable.{" "}
@@ -15,7 +15,27 @@ export function DashboardFooter() {
         </p>
         <p>Copilot answers generated via Lovable AI Gateway and checked against the data.</p>
       </div>
-      <p>All data is synthetic.</p>
+      <p>Personal project · synthetic data · built with Lovable and AI assistance</p>
+      <p>
+        Built by Harsh Patil ·{" "}
+        <a
+          href="https://linkedin.com/in/harshpatil05"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-primary underline underline-offset-4 hover:no-underline"
+        >
+          LinkedIn
+        </a>{" "}
+        ·{" "}
+        <a
+          href="https://github.com/harshpatil01"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-primary underline underline-offset-4 hover:no-underline"
+        >
+          GitHub
+        </a>
+      </p>
     </footer>
   );
 }
