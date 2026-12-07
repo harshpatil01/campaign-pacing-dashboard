@@ -55,10 +55,10 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
           </div>
 
           <h3 className="mt-3 break-words text-xl font-semibold leading-7 tracking-tight text-foreground">
-            {campaign.campaign_name}
+            {campaign.advertiser}
           </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {campaign.format} · {campaign.advertiser}
+          <p className="mt-1 break-words text-xs text-muted-foreground">
+            {campaign.format} · {campaign.campaign_name}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             Flight {formatDate(campaign.start_date)} – {formatDate(campaign.end_date)}
