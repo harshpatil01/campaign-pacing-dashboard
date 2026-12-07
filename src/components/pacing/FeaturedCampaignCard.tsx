@@ -42,8 +42,8 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
         STATUS_STYLES[campaign.status].accent,
       )}
     >
-      <div className="grid @5xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.4fr)]">
-        <div className="flex min-w-0 flex-col border-b border-border p-4 @5xl:border-r @5xl:border-b-0">
+      <div className="grid @4xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.4fr)]">
+        <div className="flex min-w-0 flex-col border-b border-border p-4 @4xl:border-r @4xl:border-b-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               id="featured-campaign-heading"
@@ -64,7 +64,7 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
             Flight {formatDate(campaign.start_date)} – {formatDate(campaign.end_date)}
           </p>
 
-          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-3 @5xl:grid-cols-2">
+          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-3 @4xl:grid-cols-2">
             <Metric label="Booked" value={formatNumber(campaign.booked_impressions)} />
             <Metric label="Delivered" value={formatNumber(campaign.delivered)} />
             <Metric label="Pacing" value={formatPercent(campaign.pacing_pct)} />
@@ -87,7 +87,7 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
         </div>
 
         <div className="min-w-0 p-4 [&>figure]:border-0 [&>figure]:p-0 [&>figure]:shadow-none">
-          <DeliveryChart campaign={campaign} daily={daily} asOf={asOf} />
+          <DeliveryChart campaign={campaign} daily={daily} asOf={asOf} compact />
         </div>
       </div>
     </section>

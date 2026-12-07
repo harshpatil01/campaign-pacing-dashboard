@@ -119,9 +119,9 @@ function ChartTooltip({
   );
 }
 
-type Props = { campaign: Campaign; daily: DailyPoint[]; asOf: string };
+type Props = { campaign: Campaign; daily: DailyPoint[]; asOf: string; compact?: boolean };
 
-export function DeliveryChart({ campaign, daily, asOf }: Props) {
+export function DeliveryChart({ campaign, daily, asOf, compact = false }: Props) {
   const series = useMemo(() => buildChartSeries(campaign, daily), [campaign, daily]);
   const animate = useEntranceMotion(800);
   const styles = seriesStyles(campaign);
@@ -150,7 +150,7 @@ export function DeliveryChart({ campaign, daily, asOf }: Props) {
           </li>
         </ul>
       </div>
-      <div className="h-60 w-full sm:h-72">
+      <div className={compact ? "h-48 w-full" : "h-60 w-full sm:h-72"}>
         {animate !== null && <ResponsiveContainer width="100%" height="100%">
           <LineChart data={series} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--border)" strokeOpacity={0.7} vertical={false} />
