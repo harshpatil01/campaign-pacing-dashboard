@@ -22,6 +22,7 @@ import {
   DashboardSkeleton,
   NoMatchingCampaigns,
 } from "@/components/pacing/DashboardStates";
+import { FeaturedCampaignCard } from "@/components/pacing/FeaturedCampaignCard";
 import { KpiCards } from "@/components/pacing/KpiCards";
 import { StatusRules } from "@/components/pacing/StatusRules";
 import { filterCampaigns, pacingReportQuery, type CampaignFilters } from "@/lib/pacing";
@@ -134,6 +135,15 @@ function Dashboard() {
     >
       <PageHeader />
       <KpiCards report={report} />
+
+      {visibleCampaigns[0] && (
+        <FeaturedCampaignCard
+          campaign={visibleCampaigns[0]}
+          daily={report.daily[visibleCampaigns[0].campaign_id] ?? []}
+          asOf={report.as_of}
+          onSelect={selectCampaign}
+        />
+      )}
 
       <section aria-labelledby="campaigns-heading" className="space-y-3">
         <div className="grid grid-cols-1 gap-3 lg:flex lg:items-center lg:justify-between">
