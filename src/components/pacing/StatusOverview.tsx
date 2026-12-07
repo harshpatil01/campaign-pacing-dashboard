@@ -13,12 +13,17 @@ type Props = {
 export function StatusOverview({ summary, activeStatus, onSelectStatus }: Props) {
   const counts = STATUSES.map((status) => ({ status, count: summary.by_status[status] ?? 0 }));
   const total = Math.max(summary.campaigns, 1);
-  const toggle = (status: CampaignStatus) => onSelectStatus(activeStatus === status ? "all" : status);
+  const toggle = (status: CampaignStatus) =>
+    onSelectStatus(activeStatus === status ? "all" : status);
   const isDimmed = (status: CampaignStatus) => activeStatus !== "all" && activeStatus !== status;
 
   return (
     <div className="space-y-2">
-      <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-sm" role="group" aria-label="Campaigns by status">
+      <div
+        className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-sm"
+        role="group"
+        aria-label="Campaigns by status"
+      >
         {counts
           .filter(({ count }) => count > 0)
           .map(({ status, count }) => (
@@ -38,20 +43,25 @@ export function StatusOverview({ summary, activeStatus, onSelectStatus }: Props)
             />
           ))}
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+      <ul className="flex flex-wrap gap-x-2 gap-y-1">
         {counts.map(({ status, count }) => (
           <li key={status}>
             <button
               type="button"
               onClick={() => toggle(status)}
               disabled={count === 0}
+              aria-pressed={activeStatus === status}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded text-xs text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50",
-                activeStatus === status && "font-medium text-foreground",
+                "inline-flex h-6 items-center gap-1.5 rounded border border-transparent px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+                activeStatus === status &&
+                  "border-border bg-card font-medium text-foreground shadow-xs",
                 isDimmed(status) && "opacity-60",
               )}
             >
-              <span className={cn("h-2 w-2 rounded-sm", STATUS_STYLES[status].dot)} aria-hidden="true" />
+              <span
+                className={cn("h-2 w-2 rounded-sm", STATUS_STYLES[status].dot)}
+                aria-hidden="true"
+              />
               {status}
               <span className="tabular-nums text-foreground">{count}</span>
             </button>

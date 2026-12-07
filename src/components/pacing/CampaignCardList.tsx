@@ -10,6 +10,8 @@ type Props = {
   campaigns: Campaign[];
   daily: Record<string, DailyPoint[]>;
   onSelect: (campaignId: string) => void;
+  /** The campaign open in the detail panel, if any. */
+  selectedId?: string;
 };
 
 function Figure({ label, children }: { label: string; children: ReactNode }) {
@@ -22,7 +24,7 @@ function Figure({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Phone layout of the campaign table: one compact card per campaign. */
-export function CampaignCardList({ campaigns, daily, onSelect }: Props) {
+export function CampaignCardList({ campaigns, daily, onSelect, selectedId }: Props) {
   return (
     <ul className="grid gap-2 @2xl:grid-cols-2 @4xl:hidden">
       {campaigns.map((campaign) => (
@@ -30,8 +32,9 @@ export function CampaignCardList({ campaigns, daily, onSelect }: Props) {
           <button
             type="button"
             onClick={() => onSelect(campaign.campaign_id)}
+            aria-current={campaign.campaign_id === selectedId ? "true" : undefined}
             className={cn(
-              "w-full border-l-2 px-3.5 py-3 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-hidden",
+              "w-full border-l-2 px-3.5 py-3 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-hidden aria-[current=true]:bg-accent",
               campaign.status === "At risk" ? "border-l-status-risk/60" : "border-l-transparent",
             )}
           >

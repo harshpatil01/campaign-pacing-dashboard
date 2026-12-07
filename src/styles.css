@@ -86,6 +86,8 @@
   --report-zebra: #f5f7fa;
   /* Email previews stay on white paper in both themes, like a mail client. */
   --preview-paper: #ffffff;
+  /* Sticky top bar height; AppTopBar keeps it in sync when the bar wraps. */
+  --topbar-h: 3.5rem;
   /* 6px cards and controls (rounded-md) */
   --radius: 0.5rem;
   --background: oklch(0.972 0.004 265);
@@ -210,6 +212,17 @@
   position: relative;
 }
 
+/* Icon badges (KPIs, priority glyph): decorative motion only, never a real-time signal. */
+.motion-badge {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Dashboard sections clear the sticky top bar and section navigation when jumped to. */
+.section-anchor {
+  scroll-margin-top: calc(var(--topbar-h) + 3.25rem);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .refresh-dot-today::after {
     content: "";
@@ -218,6 +231,23 @@
     border: 1px solid var(--status-ok);
     border-radius: 50%;
     animation: refresh-breathe 2.8s ease-out infinite;
+  }
+
+  .motion-badge::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border: 1px solid currentColor;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: badge-ripple 3.2s ease-out infinite;
+    animation-delay: var(--badge-delay, 0s);
+  }
+
+  .motion-badge svg {
+    animation: badge-lift 3.2s ease-in-out infinite;
+    animation-delay: var(--badge-delay, 0s);
   }
 
   .sparkline-draw {
@@ -229,6 +259,17 @@
 @keyframes refresh-breathe {
   0% { transform: scale(0.8); opacity: 0.24; }
   75%, 100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes badge-lift {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-2px) scale(1.1); }
+  65% { transform: translateY(0) scale(1); }
+}
+
+@keyframes badge-ripple {
+  0% { transform: scale(1); opacity: 0.5; }
+  70%, 100% { transform: scale(1.34); opacity: 0; }
 }
 
 @keyframes sparkline-draw {

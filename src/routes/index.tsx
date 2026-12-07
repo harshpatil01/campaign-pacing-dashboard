@@ -23,7 +23,8 @@ import {
   NoMatchingCampaigns,
 } from "@/components/pacing/DashboardStates";
 import { FeaturedCampaignCard } from "@/components/pacing/FeaturedCampaignCard";
-import { KpiCards } from "@/components/pacing/KpiCards";
+import { KpiCards, type KpiShortcut } from "@/components/pacing/KpiCards";
+import { SectionNav, jumpToSection, sectionDomId } from "@/components/pacing/SectionNav";
 import { StatusRules } from "@/components/pacing/StatusRules";
 import { filterCampaigns, pacingReportQuery, type CampaignFilters } from "@/lib/pacing";
 
@@ -113,6 +114,7 @@ function Dashboard() {
     navigate({
       to: ".",
       replace: true,
+      resetScroll: false,
       search: (prev) => ({
         ...prev,
         ...(next.status !== undefined && { status: next.status }),
@@ -124,6 +126,11 @@ function Dashboard() {
   const selectCampaign = (campaignId: string) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, campaign: campaignId }) });
 
+  const followShortcut = ({ status, section }: KpiShortcut) => {
+    if (status === undefined) return jumpToSection(section);
+    void updateFilters({ status }).then(() => jumpToSection(section));
+  };
+
   const isFiltered = filters.status !== "all" || filters.format !== "all" || filters.query !== "";
 
   return (
@@ -134,18 +141,34 @@ function Dashboard() {
       note={report.note}
     >
       <PageHeader />
-      <KpiCards report={report} />
+      <SectionNav unavailable={visibleCampaigns[0] ? [] : ["priority"]} />
+
+      <div id={sectionDomId("summary")} tabIndex={-1} className="section-anchor outline-hidden">
+        <KpiCards
+          report={report}
+          activeStatus={filters.status}
+          hasPriority={visibleCampaigns[0] !== undefined}
+          onShortcut={followShortcut}
+        />
+      </div>
 
       {visibleCampaigns[0] && (
-        <FeaturedCampaignCard
-          campaign={visibleCampaigns[0]}
-          daily={report.daily[visibleCampaigns[0].campaign_id] ?? []}
-          asOf={report.as_of}
-          onSelect={selectCampaign}
-        />
+        <div id={sectionDomId("priority")} tabIndex={-1} className="section-anchor outline-hidden">
+          <FeaturedCampaignCard
+            campaign={visibleCampaigns[0]}
+            daily={report.daily[visibleCampaigns[0].campaign_id] ?? []}
+            asOf={report.as_of}
+            onSelect={selectCampaign}
+          />
+        </div>
       )}
 
-      <section aria-labelledby="campaigns-heading" className="space-y-3">
+      <section
+        id={sectionDomId("campaigns")}
+        tabIndex={-1}
+        aria-labelledby="campaigns-heading"
+        className="section-anchor space-y-3 outline-hidden"
+      >
         <div className="grid grid-cols-1 gap-3 lg:flex lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <div className="flex items-center gap-3">
@@ -180,11 +203,13 @@ function Dashboard() {
               campaigns={visibleCampaigns}
               daily={report.daily}
               onSelect={selectCampaign}
+              {...(selectedCampaign && { selectedId: selectedCampaign.campaign_id })}
             />
             <CampaignCardList
               campaigns={visibleCampaigns}
               daily={report.daily}
               onSelect={selectCampaign}
+              {...(selectedCampaign && { selectedId: selectedCampaign.campaign_id })}
             />
           </div>
         ) : (
@@ -196,7 +221,9 @@ function Dashboard() {
         )}
       </section>
 
-      <StatusRules thresholds={report.thresholds} />
+      <div id={sectionDomId("rules")} tabIndex={-1} className="section-anchor outline-hidden">
+        <StatusRules thresholds={report.thresholds} />
+      </div>
       <DashboardFooter />
 
       <CampaignDetailPanel

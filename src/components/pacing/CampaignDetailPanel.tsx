@@ -1,6 +1,12 @@
 import { useRef } from "react";
 
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import {
   formatDate,
@@ -21,11 +27,26 @@ type Props = {
   onClose: () => void;
 };
 
-function Metric({ label, value, tone }: { label: string; value: string; tone?: string | undefined }) {
+function Metric({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone?: string | undefined;
+}) {
   return (
     <div className="min-w-0 bg-card px-3 py-3">
       <dt className="truncate text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-1 truncate text-base font-semibold leading-6 tabular-nums text-foreground", tone)}>{value}</dd>
+      <dd
+        className={cn(
+          "mt-1 truncate text-base font-semibold leading-6 tabular-nums text-foreground",
+          tone,
+        )}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
@@ -44,7 +65,15 @@ export function CampaignDetailPanel({ campaign, daily, asOf, runRateDays, onClos
 
   return (
     <Sheet open={campaign !== undefined} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-3xl">
+      <SheetContent
+        side="right"
+        className="w-full overflow-y-auto p-0 sm:max-w-3xl"
+        onEscapeKeyDown={(event) => {
+          // Escape first clears a selected chart day; the next press closes the panel.
+          const target = event.target instanceof Element ? event.target : null;
+          if (target?.closest("[data-chart-selection='true']")) event.preventDefault();
+        }}
+      >
         {shown && (
           <div>
             <SheetHeader className="space-y-1.5 border-b border-border bg-card px-4 py-4 pr-12 text-left sm:px-6">
@@ -67,13 +96,20 @@ export function CampaignDetailPanel({ campaign, daily, asOf, runRateDays, onClos
                 <Metric label="Delivered" value={formatNumber(shown.delivered)} />
                 <Metric label="Expected to date" value={formatNumber(shown.expected_to_date)} />
                 <Metric label="Pacing %" value={formatPercent(shown.pacing_pct)} />
-                <Metric label={`${runRateDays}-day run rate`} value={`${formatNumber(shown.run_rate)}/day`} />
+                <Metric
+                  label={`${runRateDays}-day run rate`}
+                  value={`${formatNumber(shown.run_rate)}/day`}
+                />
                 <Metric label="Projected total" value={formatNumber(shown.projected_total)} />
                 <Metric label="Projected %" value={formatPercent(shown.projected_pct)} />
                 <Metric
                   label="Gap to booked"
                   value={formatGap(shown.projected_total, shown.booked_impressions)}
-                  tone={shown.projected_total < shown.booked_impressions ? "text-status-risk" : undefined}
+                  tone={
+                    shown.projected_total < shown.booked_impressions
+                      ? "text-status-risk"
+                      : undefined
+                  }
                 />
                 <Metric label="Days elapsed" value={String(shown.days_elapsed)} />
                 <Metric label="Days left" value={String(shown.days_remaining)} />

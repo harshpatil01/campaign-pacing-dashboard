@@ -12,6 +12,8 @@ type Props = {
   campaigns: Campaign[];
   daily: Record<string, DailyPoint[]>;
   onSelect: (campaignId: string) => void;
+  /** The campaign open in the detail panel, if any. */
+  selectedId?: string;
 };
 
 const headCell =
@@ -20,7 +22,7 @@ const numberHead = `${headCell} text-right`;
 const cell = "h-10 px-3 py-1 align-middle";
 const numberCell = `${cell} text-right tabular-nums whitespace-nowrap`;
 
-export function CampaignTable({ campaigns, daily, onSelect }: Props) {
+export function CampaignTable({ campaigns, daily, onSelect, selectedId }: Props) {
   return (
     <div
       data-testid="campaign-table"
@@ -57,7 +59,8 @@ export function CampaignTable({ campaigns, daily, onSelect }: Props) {
               <tr
                 key={campaign.campaign_id}
                 onClick={() => onSelect(campaign.campaign_id)}
-                className="group cursor-pointer even:bg-zebra hover:bg-accent [&>td]:border-b [&>td]:border-border last:[&>td]:border-b-0"
+                aria-selected={campaign.campaign_id === selectedId}
+                className="group cursor-pointer even:bg-zebra hover:bg-accent aria-selected:bg-accent aria-selected:shadow-[inset_2px_0_0_var(--primary)] [&>td]:border-b [&>td]:border-border last:[&>td]:border-b-0"
               >
                 <td
                   className={cn(

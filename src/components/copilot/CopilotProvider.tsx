@@ -2,7 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { CopilotDrawer } from "./CopilotDrawer";
 
-type CopilotContextValue = { openCopilot: () => void };
+type CopilotContextValue = { openCopilot: () => void; isOpen: boolean };
 
 const CopilotContext = createContext<CopilotContextValue | null>(null);
 
@@ -10,7 +10,7 @@ const CopilotContext = createContext<CopilotContextValue | null>(null);
 export function CopilotProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <CopilotContext.Provider value={{ openCopilot: () => setOpen(true) }}>
+    <CopilotContext.Provider value={{ openCopilot: () => setOpen(true), isOpen: open }}>
       {children}
       <CopilotDrawer open={open} onOpenChange={setOpen} />
     </CopilotContext.Provider>

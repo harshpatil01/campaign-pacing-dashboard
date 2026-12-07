@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useHydrated } from "@tanstack/react-router";
 
 import { formatDate, isReportFromToday } from "@/lib/pacing";
@@ -28,8 +29,21 @@ export function AppTopBar({
   simulatedLive?: boolean;
   note?: string;
 }) {
+  // Publish the bar's height so sticky page controls can sit directly under it.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof ResizeObserver === "undefined") return;
+    const publish = () =>
+      document.documentElement.style.setProperty("--topbar-h", `${header.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <header className="@container sticky top-0 z-20 border-b border-border bg-card">
+    <header ref={headerRef} className="@container sticky top-0 z-20 border-b border-border bg-card">
       <div className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-2 sm:px-6 @4xl:gap-y-0">
         <div className="col-start-1 row-start-1 flex items-center gap-3 @4xl:row-span-2">
           <SidebarTrigger
@@ -70,13 +84,19 @@ function RefreshStamp({ asOf }: { asOf: string }) {
     <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
       {fromToday === true && (
         <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-          <span aria-hidden="true" className="refresh-dot refresh-dot-today h-1.5 w-1.5 shrink-0 rounded-full bg-status-ok" />
+          <span
+            aria-hidden="true"
+            className="refresh-dot refresh-dot-today h-1.5 w-1.5 shrink-0 rounded-full bg-status-ok"
+          />
           Updated today
         </span>
       )}
       {fromToday === false && (
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-neutral" />
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-neutral"
+          />
           Last update {formatDate(asOf)}
         </span>
       )}

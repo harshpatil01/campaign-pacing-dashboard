@@ -75,6 +75,9 @@ export function AppSidebar() {
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       type="button"
+                      isActive={copilot.isOpen}
+                      aria-haspopup="dialog"
+                      aria-expanded={copilot.isOpen}
                       tooltip="Copilot"
                       className={ITEM_CLASS}
                       onClick={() => {

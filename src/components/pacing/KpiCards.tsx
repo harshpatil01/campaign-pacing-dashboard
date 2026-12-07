@@ -1,5 +1,16 @@
-import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
+import {
+  Activity,
+  ArrowDownRight,
+  ArrowUpRight,
+  CircleCheckBig,
+  Layers,
+  Minus,
+  Target,
+  TrendingDown,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useCountUp } from "@/hooks/use-entrance-motion";
@@ -14,43 +25,94 @@ import {
   type PacingReport,
 } from "@/lib/pacing";
 
-import { STATUS_STYLES } from "./status-styles";
+import type { SectionId } from "./SectionNav";
+
+type Tone = "neutral" | "risk" | "under" | "ok";
+
+const TONES: Record<Tone, string> = {
+  neutral: "bg-secondary text-primary",
+  risk: "bg-status-risk-soft text-status-risk",
+  under: "bg-status-under-soft text-status-under",
+  ok: "bg-status-ok-soft text-status-ok",
+};
+
+/** Where a KPI leads: a status filter (toggled) and/or a dashboard section. */
+export type KpiShortcut = { status?: string; section: SectionId };
 
 type KpiCardProps = {
   label: string;
   value: number | null;
+  icon: LucideIcon;
+  /** Position in the row; staggers the badge motion. */
+  order: number;
+  tone?: Tone;
   formatter?: (value: number | null) => string;
   detail?: ReactNode;
   delta?: ReactNode;
-  status?: CampaignStatus;
   className?: string;
+  shortcut?: { hint: string; pressed?: boolean; onClick: () => void };
 };
 
-function KpiCard({ label, value, formatter = (number) => formatNumber(Math.round(number ?? 0)), detail, delta, status, className }: KpiCardProps) {
+function KpiCard({
+  label,
+  value,
+  icon: Icon,
+  order,
+  tone = "neutral",
+  formatter = (number) => formatNumber(Math.round(number ?? 0)),
+  detail,
+  delta,
+  className,
+  shortcut,
+}: KpiCardProps) {
   const animatedValue = useCountUp(value, label);
-  return (
-    <div
-      className={cn(
-        "flex min-w-0 flex-col rounded-md border border-border bg-card p-4 shadow-xs",
-        className,
-      )}
-    >
-      <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        {status && (
-          <span
-            aria-hidden="true"
-            className={cn("h-2 w-2 shrink-0 rounded-full", STATUS_STYLES[status].dot)}
-          />
-        )}
-        <span className="truncate">{label}</span>
-      </p>
-      <p className="mt-2 text-2xl font-semibold leading-8 tracking-tight tabular-nums text-foreground">
+  const Block = shortcut ? "span" : "div";
+  const surface = cn(
+    "flex min-w-0 flex-col rounded-md border border-border bg-card p-4 text-left shadow-xs",
+    className,
+  );
+  const content = (
+    <>
+      <Block className="flex min-w-0 items-start justify-between gap-2">
+        <span className="min-w-0 pt-0.5 text-xs leading-4 font-medium text-muted-foreground">
+          {label}
+        </span>
+        <span
+          aria-hidden="true"
+          style={{ "--badge-delay": `${order * -0.55}s` } as CSSProperties}
+          className={cn(
+            "motion-badge inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-current/25",
+            TONES[tone],
+          )}
+        >
+          <Icon className="h-4 w-4" strokeWidth={2} />
+        </span>
+      </Block>
+      <Block className="mt-1 block text-2xl font-semibold leading-8 tracking-tight tabular-nums text-foreground">
         <span aria-hidden="true">{formatter(animatedValue)}</span>
         <span className="sr-only">{formatter(value)}</span>
-      </p>
-      {detail && <div className="mt-1 text-xs leading-4 text-muted-foreground">{detail}</div>}
-      {delta && <div className="mt-auto pt-2 text-xs leading-4">{delta}</div>}
-    </div>
+      </Block>
+      {detail && (
+        <Block className="mt-1 block text-xs leading-4 text-muted-foreground">{detail}</Block>
+      )}
+      {delta && <Block className="mt-auto block pt-2 text-xs leading-4">{delta}</Block>}
+    </>
+  );
+
+  if (!shortcut) return <div className={surface}>{content}</div>;
+  return (
+    <button
+      type="button"
+      onClick={shortcut.onClick}
+      aria-label={`${label}: ${formatter(value)}. ${shortcut.hint}`}
+      {...(shortcut.pressed !== undefined && { "aria-pressed": shortcut.pressed })}
+      className={cn(
+        surface,
+        "cursor-pointer transition-colors hover:border-primary/40 hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary/60 aria-pressed:bg-accent aria-pressed:shadow-[inset_0_-2px_0_var(--primary)]",
+      )}
+    >
+      {content}
+    </button>
   );
 }
 
@@ -83,41 +145,79 @@ function DailyDelta({ totals }: { totals: DailyDeliveryTotals }) {
   );
 }
 
-export function KpiCards({ report }: { report: PacingReport }) {
+type Props = {
+  report: PacingReport;
+  activeStatus: string;
+  hasPriority: boolean;
+  onShortcut: (shortcut: KpiShortcut) => void;
+};
+
+export function KpiCards({ report, activeStatus, hasPriority, onShortcut }: Props) {
   const { summary, thresholds } = report;
   const count = (status: keyof typeof summary.by_status) => summary.by_status[status] ?? 0;
   const totals = summarizeActiveDelivery(report.campaigns);
   const daily = summarizeDailyDelivery(report.daily);
+
+  const statusShortcut = (status: CampaignStatus) => {
+    const pressed = activeStatus === status;
+    return {
+      hint: pressed ? "Clear status filter" : `Filter campaigns to ${status}`,
+      pressed,
+      onClick: () => onShortcut({ status: pressed ? "all" : status, section: "campaigns" }),
+    };
+  };
 
   return (
     // Container query: six across only when the page column (not the window) is wide enough.
     <section aria-label="Summary" className="@container">
       <div className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @5xl:grid-cols-6">
         <KpiCard
+          order={0}
+          icon={Layers}
           label="Total campaigns"
           value={summary.campaigns}
           detail={`${totals.activeCampaigns} live · ${count("Not started")} upcoming · ${count("Ended")} ended`}
+          shortcut={{
+            hint: "Show all statuses",
+            onClick: () => onShortcut({ status: "all", section: "campaigns" }),
+          }}
         />
         <KpiCard
+          order={1}
+          icon={TriangleAlert}
+          tone="under"
           label="Need attention"
           value={summary.need_attention}
           detail={`of ${totals.activeCampaigns} live campaigns`}
-          status="Underpacing"
+          {...(hasPriority && {
+            shortcut: {
+              hint: "Go to priority campaign",
+              onClick: () => onShortcut({ section: "priority" }),
+            },
+          })}
         />
         <KpiCard
+          order={2}
+          icon={TrendingDown}
+          tone="risk"
           label="At risk"
           value={count("At risk")}
           detail={`projected under ${wholePercent(thresholds.at_risk_projected_below)}`}
-          status="At risk"
+          shortcut={statusShortcut("At risk")}
         />
         <KpiCard
+          order={3}
+          icon={CircleCheckBig}
+          tone="ok"
           label="On track"
           value={count("On track")}
           detail={`pacing ${wholePercent(thresholds.underpacing_below)}–${wholePercent(thresholds.overpacing_above)}`}
-          status="On track"
+          shortcut={statusShortcut("On track")}
         />
         {daily && (
           <KpiCard
+            order={4}
+            icon={Activity}
             label={`Delivered on ${formatDate(daily.date, false)}`}
             value={daily.impressions}
             detail="impressions, all campaigns"
@@ -125,6 +225,8 @@ export function KpiCards({ report }: { report: PacingReport }) {
           />
         )}
         <KpiCard
+          order={5}
+          icon={Target}
           label="Booked vs projected"
           value={totals.projectedPct}
           formatter={formatPercent}
