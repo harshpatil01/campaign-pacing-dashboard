@@ -4,9 +4,23 @@ The web front end for [campaign-pacing-monitor](https://github.com/harshpatil01/
 
 **Live dashboard:** https://campaign-pacing-monitor.lovable.app
 
-Pacing logic in Python; dashboard UI built with Lovable; Copilot answers via the Lovable AI Gateway, checked against the data. All data is synthetic.
+Pacing logic in Python; dashboard UI built with Lovable; Copilot answers via the Lovable AI Gateway, checked against the data. The demo uses synthetic data.
 
-## How it fits together
+## My Campaigns
+
+Open **My Campaigns** from the dashboard. This separate, AI-assisted JavaScript workspace runs in the browser without the Python feed or Copilot. Try either fictional report or choose a UTF-8 CSV up to 2 MB.
+
+1. Check the delimiter, column mapping, date format and last complete reporting day (inclusive). Use a campaign ID or unique name, flight start and end, full booked impressions and delivered impressions.
+2. Choose one total per campaign or one daily increment per campaign per day. Daily files need a date and every elapsed flight day, including zeros. Combine placements first. Running totals in daily files will overstate delivery. Convert them to daily increments before importing.
+3. Build the morning action list. Review stalled and short campaigns first, then test inventory limits, add notes and export the handoff before leaving the page.
+
+**Try it in the summary sample.** North Bay Video needs 500,000 impressions over 10 days. At 45,000 per day, the gap is 50,000. Adding two days brings the required rate down to 41,667 per day.
+
+**Assumptions.** The workspace projects from the lifetime average for summaries or the most recent seven available flight days for daily data. Two consecutive zero days flag a stall on an active unfinished campaign. A forecast below goal flags risk and one above 110% flags overpacing. These rules are independent of the Python demo. Capacity is a scenario assumption. The planner makes no booking changes and assumes every remaining calendar day is available.
+
+**Data handling.** The workspace keeps imports, plans and notes in page memory. Clear the session or leave the page to discard them. Downloaded files remain on your device. Use only data you have permission to process.
+
+## How the demo fits together
 
 ```
 Delivery data (CSV) -> Python pacing engine -> pacing.json + Excel report
@@ -52,8 +66,9 @@ cd campaign-pacing-dashboard
 npm install
 npm run dev
 npm test
+node --test tests/campaign-import.mjs
 ```
 
 ## Data
 
-Every campaign, advertiser and number is synthetic. Nothing comes from a real company.
+All bundled examples are synthetic. No employer reports are included.

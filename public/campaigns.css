@@ -1,0 +1,68 @@
+*{box-sizing:border-box}
+:root{font:15px/1.5 Inter,system-ui,sans-serif;color:#1c2943;background:#f4f6fa;--line:#dbe1ec;--blue:#314ecc;--muted:#526079}
+body,h1,h2,p,dl,dd{margin:0}
+[hidden]{display:none!important}
+nav,main{width:min(1160px,93%);margin:auto}
+header{background:#15233f;color:white}
+nav,.line,.actions,.inline,.confirm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.line{justify-content:space-between}
+nav{min-height:64px;padding:12px 0}
+nav a{color:#d8e3ff}
+main{padding:38px 0 80px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.2;letter-spacing:-.05em}
+h2{font-size:21px;letter-spacing:-.035em;color:#142340}
+.eyebrow{letter-spacing:.13em;font-weight:700;font-size:12px;color:var(--blue);margin-bottom:6px}
+.intro,p,small,dt,details{color:var(--muted)}
+.intro{margin:12px 0 26px}
+.grid,.work,.choices,.stats,dl{display:grid;gap:18px}
+.grid{grid-template-columns:1.15fr 1fr}
+.work{grid-template-columns:1fr 1.05fr;align-items:start}
+.choices,dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:14px}
+article,.stats div,details{border:1px solid var(--line);border-radius:16px;background:white;padding:clamp(16px,2.4vw,28px);min-width:0}
+article{display:grid;gap:16px;align-content:start}
+#drop{border:2px dashed #9caed8}
+.example{background:#e8eefa;border-color:#d6e0fa}
+input,button,select,textarea{font:inherit;color:inherit;min-width:0;max-width:100%;padding:10px 12px;border:1px solid #bfcae0;border-radius:9px;background:white}
+input:not([type=checkbox]),select,textarea{width:100%}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);flex:none}
+label{display:grid;gap:5px;font-weight:600;font-size:14px;min-width:0}
+select,input,textarea{font-weight:400}
+textarea{resize:vertical}
+.confirm{flex-wrap:nowrap}
+button,summary,input[type=checkbox],select{cursor:pointer}
+button{font-weight:600;font-size:14px}
+button:hover{border-color:var(--blue)}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--blue);color:white;border-color:var(--blue);justify-self:start}
+.primary:hover{background:#233b9e}
+.link{border:0;background:transparent;padding:0;justify-self:start;color:#2545ba}
+:focus-visible{outline:3px solid #6f97f9;outline-offset:3px}
+#mapping,details,#error{margin-top:20px}
+.scroll{overflow:auto;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+th,td{border-bottom:1px solid var(--line);padding:10px;white-space:nowrap}
+th{background:#f1f4fa}
+#error,#outcome{padding:14px;border-radius:10px;font-weight:500;white-space:pre-line;overflow-wrap:anywhere}
+#error{background:#ffebe8;color:#8f241b}
+#outcome{background:#e5f6ef;color:#13573f}
+.stats{grid-template-columns:repeat(4,1fr);margin:18px 0;gap:12px}
+.stats div{padding:15px 20px;font-size:14px;color:var(--muted)}
+.stats strong{display:block;color:#162849;font-size:26px}
+#list{display:grid;gap:8px;min-width:0}
+.campaign{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:6px 12px;padding:14px;overflow-wrap:anywhere}
+.campaign[aria-pressed=true]{border-color:var(--blue);background:#eff3ff;box-shadow:inset 3px 0 var(--blue)}
+.campaign small{grid-column:1/-1;font-weight:400;font-size:13px}
+.campaign span{border-radius:6px;padding:3px 8px;font-size:12px;background:#e6f4ef;color:#155d4b}
+.campaign span[data-level="0"]{background:#ffebe8;color:#8f241b}
+.campaign span[data-level="1"],.campaign span[data-level="2"]{background:#fff1d2;color:#814602}
+.campaign span[data-level="4"]{background:#e5e9f4;color:#405375}
+#name{overflow-wrap:anywhere}
+#detail{border-top:4px solid var(--blue)}
+dl{grid-template-columns:repeat(2,1fr);padding-block:15px;border-block:1px solid var(--line);font-size:13px}
+dd{font-size:19px;font-weight:650;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#planner{display:grid;gap:14px}
+summary{font-weight:600;color:#1c2943}
+details p{max-width:85ch;margin-top:12px}
+@media(max-width:820px){.grid,.work{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:1fr 1fr}main{padding-top:22px}input,select,textarea{font-size:16px}.stats div{padding:12px}#detail{scroll-margin:12px}}
+
+#outcome[role=alert]{background:#ffebe8;color:#8f241b}

@@ -66,10 +66,30 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
+function CampaignWorkspaceLink() {
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+      <div>
+        <p className="font-semibold">Working with your own report?</p>
+        <p className="text-sm text-muted-foreground">
+          Import a CSV, test recovery options and export your morning action list.
+        </p>
+      </div>
+      <a
+        href="/my-campaigns.html"
+        className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+      >
+        My Campaigns →
+      </a>
+    </div>
+  );
+}
+
 function PendingPage() {
   return (
     <PageShell title={PAGE_HEADING}>
       <PageHeader />
+      <CampaignWorkspaceLink />
       <DashboardSkeleton />
     </PageShell>
   );
@@ -80,6 +100,7 @@ function ErrorPage({ error, reset }: ErrorComponentProps) {
   return (
     <PageShell title={PAGE_HEADING}>
       <PageHeader />
+      <CampaignWorkspaceLink />
       <DashboardError
         message={error instanceof Error ? error.message : "Unknown error."}
         onRetry={() => {
@@ -141,6 +162,7 @@ function Dashboard() {
       note={report.note}
     >
       <PageHeader />
+      <CampaignWorkspaceLink />
       <SectionNav unavailable={visibleCampaigns[0] ? [] : ["priority"]} />
 
       <div id={sectionDomId("summary")} tabIndex={-1} className="section-anchor outline-hidden">
