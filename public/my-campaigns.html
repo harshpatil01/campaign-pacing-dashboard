@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Campaigns · Campaign Pacing Monitor</title>
+<link rel="stylesheet" href="/campaigns.css">
+<script type="module" src="/campaigns.mjs"></script>
+</head>
+<body>
+<header><nav><strong>Campaign Pacing Monitor</strong><a href="/">← Demo dashboard</a></nav></header>
+<main>
+<div class="line"><div><p class="eyebrow">MY CAMPAIGNS &nbsp; / &nbsp; LOCAL SESSION</p>
+<h1>Morning action centre</h1></div><button id="clear" hidden>Clear session</button></div>
+<p class="intro">No upload to a server or Copilot. Your data and notes stay in this tab until you clear it or leave. Export before leaving.</p>
+<section id="intake">
+<div class="grid">
+<article id="drop">
+<h2>Check a delivery report</h2>
+<p>Drop a UTF-8 CSV or TSV here. Up to 2 MB and 20,000 rows.</p>
+<input type="file" id="file" accept=".csv,.tsv,.txt" aria-label="Select campaign report">
+<p>Use full-flight totals through a completed day, or one row per campaign per day from launch.</p>
+</article>
+<article class="example">
+<h2>Try a fictional report</h2>
+<p>Explore a stalled campaign, an inventory shortfall and a campaign ahead of schedule.</p>
+<div class="actions"><button id="sample">Try summary</button><button id="daily">Try daily</button></div>
+<button id="template" class="link">Download summary template ↓</button>
+</article>
+</div>
+<article id="mapping" hidden>
+<h2>Confirm your columns</h2>
+<p id="info"></p>
+<div class="choices">
+<label>Report type<select id="type"><option value="summary">Campaign totals to date</option><option value="daily">Daily increments</option></select></label>
+<label>Data through (inclusive)<input id="through" type="date"></label>
+<label>Separator<select id="delimiter"><option value="">Auto</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select></label>
+<label>Date format<select id="dates"><option value="DMY">DD/MM/YYYY or ISO</option><option value="MDY">MM/DD/YYYY or ISO</option></select></label>
+<label>Thousands separator<select id="group"><option value=",">Comma · 1,000</option><option value=".">Period · 1.000</option><option value=" ">Space · 1 000</option></select></label>
+</div>
+<div class="scroll"><table id="preview" aria-label="First three records"></table></div>
+<p>Review suggested matches. Use a unique campaign ID or name. If both are mapped, the ID groups rows. Map the full campaign goal, never a daily target.</p>
+<div id="fields" class="choices"></div>
+<label class="confirm"><input type="checkbox" id="confirm"><span id="terms"></span></label>
+<button class="primary" id="analyse">Build action list →</button>
+</article>
+</section>
+<p id="error" role="alert" hidden></p>
+<section id="workspace" hidden>
+<div class="line"><p id="description"></p><div class="actions"><button id="back">Edit mapping</button><button id="export" class="primary">Export action list ↓</button></div></div>
+<div class="stats" id="stats"></div>
+<div class="work">
+<article>
+<div class="line"><h2>Campaign queue</h2><label class="inline"><input id="open" type="checkbox"> Unreviewed only</label></div>
+<input id="search" type="search" placeholder="Search by name or ID" aria-label="Search campaigns" autocomplete="off">
+<div id="list"></div>
+<div class="line"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+</article>
+<article id="detail" hidden>
+<p class="eyebrow">RECOVERY PLANNER</p>
+<h2 id="name"></h2><p id="action"></p>
+<dl id="numbers"></dl>
+<div id="planner">
+<p>Test available inventory. The initial capacity uses the observed daily rate rounded down. Replace it with a realistic ceiling.</p>
+<div class="choices">
+<label>Max impressions/day<input type="number" min="0" max="1000000000000" id="capacity"></label>
+<label>Extra days<input type="number" min="0" max="365" id="extra"></label>
+</div>
+<p id="outcome" aria-live="polite"></p>
+</div>
+<label>Review notes<textarea id="notes" rows="2" maxlength="800" spellcheck="false" autocomplete="off" placeholder="Next action, owner or follow-up"></textarea></label>
+<label class="inline"><input type="checkbox" id="review"> Mark reviewed</label>
+</article>
+</div>
+<details><summary>How priorities and forecasts work</summary>
+<p>Campaign dates are inclusive. Summaries use average delivery since launch. Daily files use the latest seven complete days or fewer for new flights. Forecasts assume that rate continues. A zero total or two consecutive zero days in daily data takes priority, followed by a projected shortfall, then a projection above 110%. Campaigns already at goal or outside their flight use separate labels. Within a priority, shorter remaining flights come first.</p>
+<p>The plan assumes the daily ceiling can be reached every day. Extensions are hypothetical and require agreement. The minimum extension is relative to the original end date. No changes are made to an ad platform. Export includes all campaigns, notes and any saved session scenarios.</p></details>
+</section>
+</main></body></html>
