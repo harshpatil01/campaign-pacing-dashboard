@@ -30,7 +30,8 @@ Delivery data (CSV) -> Python pacing engine -> pacing.json + Excel report
 
 - The Python repo calculates pacing, projected delivery and status, and publishes `web_data/pacing.json`.
 - This dashboard fetches that JSON from GitHub when the page loads. It has no database or sign-in; the only server code is the stateless Copilot function.
-- The Alerts page shows the sample email digest and Teams card that the Python alert job produces.
+- The Alerts page uses the same synthetic report as the dashboard. It lists at-risk campaigns first, then other pacing exceptions. Open a campaign for details or copy an email, Teams or Slack draft. The page sends no messages. Review marks stay in the current browser tab for that report date when session storage is available.
+- The separate Python alert job and its sample outputs are documented in the [monitor repository](https://github.com/harshpatil01/campaign-pacing-monitor#pacing-alerts).
 
 ## What it does
 
