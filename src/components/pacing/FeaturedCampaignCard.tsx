@@ -64,6 +64,15 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
             Flight {formatDate(campaign.start_date)} – {formatDate(campaign.end_date)}
           </p>
 
+          {campaign.days_remaining > 0 && campaign.delivered < campaign.booked_impressions && (
+            <p className="mt-4 border-l-2 border-primary pl-3 text-sm">
+              <strong className="text-lg tabular-nums">
+                {formatNumber(Math.ceil((campaign.booked_impressions - campaign.delivered) / campaign.days_remaining))}
+              </strong>{" "}
+              impressions per day needed to finish on target
+            </p>
+          )}
+
           <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-3 @4xl:grid-cols-2">
             <Metric label="Booked" value={formatNumber(campaign.booked_impressions)} />
             <Metric label="Delivered" value={formatNumber(campaign.delivered)} />
@@ -75,7 +84,7 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
 
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             size="sm"
             className="mt-4 self-start"
             onClick={() => onSelect(campaign.campaign_id)}
@@ -87,7 +96,7 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
         </div>
 
         <div className="min-w-0 p-4 [&>figure]:border-0 [&>figure]:p-0 [&>figure]:shadow-none">
-          <DeliveryChart campaign={campaign} daily={daily} asOf={asOf} compact />
+          <DeliveryChart key={campaign.campaign_id + asOf} campaign={campaign} daily={daily} asOf={asOf} compact />
         </div>
       </div>
     </section>
