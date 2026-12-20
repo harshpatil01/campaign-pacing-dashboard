@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 export const SECTIONS = [
-  { id: "summary", label: "Summary" },
   { id: "priority", label: "Priority" },
+  { id: "summary", label: "Summary" },
   { id: "campaigns", label: "Campaigns" },
   { id: "rules", label: "Status rules" },
 ] as const;
@@ -30,7 +30,7 @@ export function jumpToSection(id: SectionId) {
 /** Sticky in-page navigation; the current section follows the scroll position. */
 export function SectionNav({ unavailable = [] }: { unavailable?: SectionId[] }) {
   const navRef = useRef<HTMLElement>(null);
-  const [active, setActive] = useState<SectionId>("summary");
+  const [active, setActive] = useState<SectionId>(unavailable.includes("priority") ? "summary" : "priority");
 
   useEffect(() => {
     let frame = 0;
@@ -39,7 +39,7 @@ export function SectionNav({ unavailable = [] }: { unavailable?: SectionId[] }) 
       frame = 0;
       if (performance.now() < holdUntil) return;
       const offset = (navRef.current?.getBoundingClientRect().bottom ?? 0) + 24;
-      let current: SectionId = "summary";
+      let current: SectionId = document.getElementById(sectionDomId("priority")) ? "priority" : "summary";
       let last: SectionId = "summary";
       for (const { id } of SECTIONS) {
         const element = document.getElementById(sectionDomId(id));

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { useEntranceMotion } from "@/hooks/use-entrance-motion";
 
@@ -8,6 +8,7 @@ import {
   Line,
   LineChart,
   ReferenceLine,
+  ReferenceDot,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -210,7 +211,42 @@ type Props = { campaign: Campaign; daily: DailyPoint[]; asOf: string; compact?: 
 
 export function DeliveryChart({ campaign, daily, asOf, compact = false }: Props) {
   const series = useMemo(() => buildChartSeries(campaign, daily), [campaign, daily]);
-  const animate = useEntranceMotion(800);
+  const entrance = useEntranceMotion(800);
+  const animate = compact ? false : entrance;
+  const history = useMemo(
+    () => series.filter(point => point.date <= asOf && point.delivered !== null).slice(-7),
+    [series, asOf],
+  );
+  const [index, setIndex] = useState(history.length - 1);
+  const [playing, setPlaying] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const replayable = compact && history.length > 1;
+  useEffect(() => {
+    if (!replayable || !window.matchMedia) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setReduced(media.matches);
+      setPlaying(false);
+      setIndex(history.length - 1);
+    };
+    sync();
+    if (!media.matches) {
+      setIndex(0);
+      setPlaying(true);
+    }
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [replayable, history.length]);
+
+  useEffect(() => {
+    if (!playing || reduced || !replayable) return;
+    if (index >= history.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setIndex(index + 1), 2000);
+    return () => window.clearTimeout(timer);
+  }, [index, playing, reduced, replayable, history.length]);
   const styles = seriesStyles(campaign);
   const showAsOf = asOf > campaign.start_date && asOf < campaign.end_date;
   const axisTick = { fill: "var(--muted-foreground)", fontSize: 12 };
@@ -225,8 +261,11 @@ export function DeliveryChart({ campaign, daily, asOf, compact = false }: Props)
   const selectedDate = selection?.campaignId === campaign.campaign_id ? selection.date : null;
   const selectedIndex = series.findIndex((point) => point.date === selectedDate);
   const selected = series[selectedIndex];
-  const selectDate = (date: string | null) =>
+  const cursor = replayable && !selected ? history[index] : undefined;
+  const selectDate = (date: string | null) => {
+    setPlaying(false);
     setSelection(date === null ? null : { campaignId: campaign.campaign_id, date });
+  };
   const selectAt = (index: number) => {
     const point = series[Math.max(0, Math.min(series.length - 1, index))];
     if (point) selectDate(point.date);
@@ -385,10 +424,46 @@ export function DeliveryChart({ campaign, daily, asOf, compact = false }: Props)
                 animationEasing="ease-out"
                 animationBegin={0}
               />
+              {cursor && cursor.delivered !== null && (
+                <ReferenceDot x={cursor.date} y={cursor.delivered} r={5}
+                  fill="var(--primary)" stroke="var(--card)" strokeWidth={2} />
+              )}
             </LineChart>
           </ResponsiveContainer>
         )}
       </div>
+      {cursor && cursor.delivered !== null && (
+        <div className="mt-3 space-y-2 border-t pt-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong>Delivery replay · {formatDate(cursor.date, false)}</strong>
+            {!reduced && (
+              <button type="button" className="rounded border px-3 py-1.5 font-medium hover:bg-muted"
+                onClick={() => {
+                  if (index === history.length - 1) setIndex(0);
+                  setPlaying(!playing);
+                }}>
+                {playing ? "Pause" : index === history.length - 1 ? "Replay" : "Resume"}
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
+            <span>Delivered <b className="text-foreground">{formatNumber(cursor.delivered)}</b></span>
+            <span>Plan {formatNumber(cursor.target)}</span>
+            <span className="font-medium text-foreground">
+              {cursor.delivered === cursor.target ? "On plan" :
+                formatNumber(Math.abs(cursor.delivered - cursor.target)) +
+                (cursor.delivered < cursor.target ? " behind plan" : " ahead of plan")}
+            </span>
+          </div>
+          <input type="range" min={0} max={history.length - 1} value={index}
+            aria-label="Delivery replay day" aria-valuetext={formatDate(cursor.date)}
+            className="w-full cursor-pointer accent-primary"
+            onChange={event => {
+              setPlaying(false);
+              setIndex(event.currentTarget.valueAsNumber);
+            }} />
+        </div>
+      )}
       <div aria-live="polite">
         {selected && (
           <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-md border border-border bg-muted/50 px-3 py-2 text-xs">

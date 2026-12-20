@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useCountUp } from "@/hooks/use-entrance-motion";
 import {
   formatDate,
   formatNumber,
@@ -65,10 +64,9 @@ function KpiCard({
   className,
   shortcut,
 }: KpiCardProps) {
-  const animatedValue = useCountUp(value, label);
   const Block = shortcut ? "span" : "div";
   const surface = cn(
-    "flex min-w-0 flex-col rounded-md border border-border bg-card p-4 text-left",
+    "flex min-w-0 flex-col bg-card p-3 text-left",
     className,
   );
   const content = (
@@ -77,8 +75,7 @@ function KpiCard({
         {label}
       </Block>
       <Block className={cn("mt-2 block text-2xl font-medium leading-8 tabular-nums", TONES[tone])}>
-        <span aria-hidden="true">{formatter(animatedValue)}</span>
-        <span className="sr-only">{formatter(value)}</span>
+        {formatter(value)}
       </Block>
       {detail && (
         <Block className="mt-1 block text-xs leading-4 text-muted-foreground">{detail}</Block>
@@ -158,7 +155,7 @@ export function KpiCards({ report, activeStatus, hasPriority, onShortcut }: Prop
   return (
     // Container query: six across only when the page column (not the window) is wide enough.
     <section aria-label="Summary" className="@container">
-      <div className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @5xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border @xl:grid-cols-3 @5xl:grid-cols-6">
         <KpiCard
           order={0}
           icon={Layers}

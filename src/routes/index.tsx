@@ -15,7 +15,6 @@ import { CampaignTable } from "@/components/pacing/CampaignTable";
 import { CampaignExport } from "@/components/pacing/CampaignPdfExport";
 import { DashboardFooter } from "@/components/pacing/DashboardFooter";
 import { AppShell as PageShell } from "@/components/pacing/AppShell";
-import { PageHeader } from "@/components/pacing/PageHeader";
 import { StatusOverview } from "@/components/pacing/StatusOverview";
 import {
   DashboardError,
@@ -68,18 +67,13 @@ export const Route = createFileRoute("/")({
 
 function CampaignWorkspaceLink() {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
-      <div>
-        <p className="font-semibold">Working with your own report?</p>
-        <p className="text-sm text-muted-foreground">
-          Import a CSV, test recovery options and export your morning action list.
-        </p>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <p className="text-muted-foreground">Review delivery against booked impressions. Start with the most urgent campaign.</p>
       <a
         href="/my-campaigns.html"
-        className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+        className="text-sm font-semibold text-primary hover:underline"
       >
-        My Campaigns →
+        My Campaigns · Import CSV →
       </a>
     </div>
   );
@@ -88,7 +82,6 @@ function CampaignWorkspaceLink() {
 function PendingPage() {
   return (
     <PageShell title={PAGE_HEADING}>
-      <PageHeader />
       <CampaignWorkspaceLink />
       <DashboardSkeleton />
     </PageShell>
@@ -99,7 +92,6 @@ function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <PageShell title={PAGE_HEADING}>
-      <PageHeader />
       <CampaignWorkspaceLink />
       <DashboardError
         message={error instanceof Error ? error.message : "Unknown error."}
@@ -161,18 +153,8 @@ function Dashboard() {
       simulatedLive={report.simulated_live ?? false}
       note={report.note}
     >
-      <PageHeader />
       <CampaignWorkspaceLink />
       <SectionNav unavailable={visibleCampaigns[0] ? [] : ["priority"]} />
-
-      <div id={sectionDomId("summary")} tabIndex={-1} className="section-anchor outline-hidden">
-        <KpiCards
-          report={report}
-          activeStatus={filters.status}
-          hasPriority={visibleCampaigns[0] !== undefined}
-          onShortcut={followShortcut}
-        />
-      </div>
 
       {visibleCampaigns[0] && (
         <div id={sectionDomId("priority")} tabIndex={-1} className="section-anchor outline-hidden">
@@ -184,6 +166,15 @@ function Dashboard() {
           />
         </div>
       )}
+
+      <div id={sectionDomId("summary")} tabIndex={-1} className="section-anchor outline-hidden">
+        <KpiCards
+          report={report}
+          activeStatus={filters.status}
+          hasPriority={visibleCampaigns[0] !== undefined}
+          onShortcut={followShortcut}
+        />
+      </div>
 
       <section
         id={sectionDomId("campaigns")}
