@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   Activity,
   ArrowDownRight,
@@ -29,11 +29,12 @@ import type { SectionId } from "./SectionNav";
 
 type Tone = "neutral" | "risk" | "under" | "ok";
 
+/** Console style: the tone colours the figure itself, no icon badge. */
 const TONES: Record<Tone, string> = {
-  neutral: "bg-secondary text-primary",
-  risk: "bg-status-risk-soft text-status-risk",
-  under: "bg-status-under-soft text-status-under",
-  ok: "bg-status-ok-soft text-status-ok",
+  neutral: "text-foreground",
+  risk: "text-status-risk",
+  under: "text-status-under",
+  ok: "text-status-ok",
 };
 
 /** Where a KPI leads: a status filter (toggled) and/or a dashboard section. */
@@ -42,9 +43,10 @@ export type KpiShortcut = { status?: string; section: SectionId };
 type KpiCardProps = {
   label: string;
   value: number | null;
-  icon: LucideIcon;
-  /** Position in the row; staggers the badge motion. */
-  order: number;
+  /** Kept for callers; the console style shows no icon badge. */
+  icon?: LucideIcon;
+  /** Position in the row (unused since badge motion was removed). */
+  order?: number;
   tone?: Tone;
   formatter?: (value: number | null) => string;
   detail?: ReactNode;
@@ -56,8 +58,6 @@ type KpiCardProps = {
 function KpiCard({
   label,
   value,
-  icon: Icon,
-  order,
   tone = "neutral",
   formatter = (number) => formatNumber(Math.round(number ?? 0)),
   detail,
@@ -68,27 +68,15 @@ function KpiCard({
   const animatedValue = useCountUp(value, label);
   const Block = shortcut ? "span" : "div";
   const surface = cn(
-    "flex min-w-0 flex-col rounded-md border border-border bg-card p-4 text-left shadow-xs",
+    "flex min-w-0 flex-col rounded-md border border-border bg-card p-4 text-left",
     className,
   );
   const content = (
     <>
-      <Block className="flex min-w-0 items-start justify-between gap-2">
-        <span className="min-w-0 pt-0.5 text-xs leading-4 font-medium text-muted-foreground">
-          {label}
-        </span>
-        <span
-          aria-hidden="true"
-          style={{ "--badge-delay": `${order * -0.55}s` } as CSSProperties}
-          className={cn(
-            "motion-badge inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-current/25",
-            TONES[tone],
-          )}
-        >
-          <Icon className="h-4 w-4" strokeWidth={2} />
-        </span>
+      <Block className="block min-w-0 text-xs leading-4 font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
       </Block>
-      <Block className="mt-1 block text-2xl font-semibold leading-8 tracking-tight tabular-nums text-foreground">
+      <Block className={cn("mt-2 block text-2xl font-medium leading-8 tabular-nums", TONES[tone])}>
         <span aria-hidden="true">{formatter(animatedValue)}</span>
         <span className="sr-only">{formatter(value)}</span>
       </Block>

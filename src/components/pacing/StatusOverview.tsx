@@ -54,7 +54,7 @@ export function StatusOverview({ summary, activeStatus, onSelectStatus }: Props)
               className={cn(
                 "inline-flex h-6 items-center gap-1.5 rounded border border-transparent px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
                 activeStatus === status &&
-                  "border-border bg-card font-medium text-foreground shadow-xs",
+                  "border-border bg-card font-medium text-foreground",
                 isDimmed(status) && "opacity-60",
               )}
             >

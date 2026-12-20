@@ -26,7 +26,7 @@ export function CampaignTable({ campaigns, daily, onSelect, selectedId }: Props)
   return (
     <div
       data-testid="campaign-table"
-      className="hidden max-h-[70vh] overflow-auto rounded-md border border-border bg-card shadow-xs @4xl:block"
+      className="hidden max-h-[70vh] overflow-auto rounded-md border border-border bg-card @4xl:block"
     >
       <table className="w-full border-separate border-spacing-0 text-md">
         <thead>

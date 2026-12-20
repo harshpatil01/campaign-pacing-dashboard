@@ -91,7 +91,7 @@ export function CampaignDetailPanel({ campaign, daily, asOf, runRateDays, onClos
             </SheetHeader>
 
             <div className="space-y-4 px-4 py-4 sm:px-6">
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border shadow-xs sm:grid-cols-5">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-5">
                 <Metric label="Booked" value={formatNumber(shown.booked_impressions)} />
                 <Metric label="Delivered" value={formatNumber(shown.delivered)} />
                 <Metric label="Expected to date" value={formatNumber(shown.expected_to_date)} />
