@@ -245,3 +245,107 @@
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+
+/* Delivery workspace */
+.desk {
+  --primary:#00776d; --primary-foreground:white; --radius:.5rem;
+  --background:#f3f6f7; --muted-foreground:#526577; --border:#d9e2e8;
+  min-width:0; width:100%; background:var(--background); color:var(--foreground);
+  font-family:"IBM Plex Sans",system-ui,sans-serif; font-size:14px;
+}
+.dark .desk {
+  --background:#0b1119; --card:#111b26; --primary:#61dfcc; --primary-foreground:#062620;
+  --foreground:#edf3f8; --muted-foreground:#a0b2c5; --muted:#1d2b39; --border:#273746;
+}
+.desk-wrap {width:min(1360px,92%); margin:auto}
+.desk-head {background:var(--card);border-bottom:1px solid var(--border)}
+.desk-bar,.desk-brand,.desk-tools,.desk-nav,.desk-nav a,.desk-title,.desk-meta,.flight-line,.flight-key,.flight-readout,.focus-switch,.flight-action,.replay-toggle {
+  display:flex;align-items:center;gap:12px
+}
+.desk-bar {min-height:68px;gap:clamp(24px,5vw,86px)}
+.desk-brand {font-weight:600;letter-spacing:-.6px;font-size:19px;white-space:nowrap;gap:10px}
+.desk-tools {margin-left:auto}
+.desk-nav {gap:28px;align-self:stretch}
+.desk-nav a {gap:7px; color:var(--muted-foreground);font-weight:500; height:100%;border-bottom:2px solid transparent}
+.desk-nav a[aria-current=page],.desk-nav a:hover {color:var(--primary);border-color:currentColor}
+.desk-body {padding:26px 0 42px;display:flex;flex-direction:column;gap:18px}
+.desk-title,.flight-line {justify-content:space-between;flex-wrap:wrap}
+.desk-title h1 {font-size:clamp(25px,2.4vw,34px);line-height:1.15;font-weight:600;letter-spacing:-1.1px}
+.desk-meta,.flight-small,.flight-brief p,.flight-key,.flight-chart small,.flight-chart p,.flight-readout,.desk-summary {font-size:13px;color:var(--muted-foreground)}
+.desk-meta span {border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px}
+.flight {display:grid;grid-template-columns:minmax(320px, .87fr) minmax(0,1.65fr);border-radius:14px;border:1px solid var(--border);background:var(--card);overflow:hidden}
+.flight-brief,.flight-chart {padding:clamp(20px,2.2vw,34px);min-width:0}
+.flight-brief {border-right:1px solid var(--border);background:linear-gradient(125deg,color-mix(in srgb,var(--primary) 5%,transparent),transparent 65%)}
+.flight-label {font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--primary);margin-right:4px}
+.focus-switch {gap:4px}
+.focus-switch button {height:28px;width:28px;line-height:20px;font-size:21px;border-radius:6px;border:1px solid var(--border)}
+.focus-switch button:hover,.replay-toggle:hover {background:var(--muted)}
+.flight-brief h2 {font-size:clamp(22px,2vw,29px);font-weight:600;line-height:1.18;letter-spacing:-.75px;margin:17px 0 4px;overflow-wrap:anywhere}
+.flight-impact {margin:20px 0 18px}
+.flight-impact strong {display:block;font-size:clamp(32px,3vw,44px);font-weight:500;line-height:1.12;letter-spacing:-1.6px}
+.flight-impact span {color:var(--muted-foreground)}
+.flight-progress {height:6px;border-radius:5px;background:var(--muted);overflow:hidden;margin:7px 0 10px}
+.flight-progress div {height:100%;background:var(--primary)}
+.flight-action {margin-top:20px;color:var(--primary);font-weight:600;font-size:14px;gap:7px}
+.flight-action:hover {text-decoration:underline}
+.flight-chart {display:flex;flex-direction:column}
+.flight-chart h3 {font-size:18px;font-weight:600;letter-spacing:-.35px}
+.flight-chart small {font-weight:400;margin-left:6px;letter-spacing:0}
+.replay-toggle {gap:6px;border:1px solid var(--border);border-radius:7px;padding:6px 10px;font-size:12px}
+.flight-key {gap:20px;margin-top:8px;font-size:12px}
+.flight-key span:before {content:"";display:inline-block;width:19px;vertical-align:middle;border-top:2px solid var(--primary);margin-right:7px}
+.flight-key span+span:before {border-top:2px dashed var(--muted-foreground)}
+.flight-plot {position:relative;min-height:155px;flex:1;margin:24px 23px 42px 45px}
+.flight-plot svg,.flight-plot input {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flight-plot input {opacity:0;cursor:crosshair;margin:0}
+.flight-plot:focus-within {outline:2px solid var(--primary);outline-offset:6px}
+.flight-grid,.flight-date {position:absolute;font-size:11px;color:var(--muted-foreground)}
+.flight-grid {width:100%;border-top:1px dashed var(--border)}
+.flight-grid span {position:absolute;right:calc(100% + 10px);transform:translateY(-50%)}
+.flight-date {top:calc(100% + 9px);transform:translateX(-50%);white-space:nowrap}
+.flight-cursor {position:absolute;height:100%;border-left:1px solid var(--primary)}
+.flight-cursor i {position:absolute;transform:translate(-54%,-50%);width:13px;height:13px;border:2px solid var(--card);border-radius:50%;background:var(--primary);box-shadow:0 0 0 6px color-mix(in srgb,var(--primary) 18%,transparent)}
+.flight-readout {padding:12px 15px;border-radius:8px;background:var(--background);flex-wrap:wrap;gap:6px 18px}
+.flight-readout strong {color:var(--primary)}
+.flight-readout b {color:var(--foreground);font-weight:600}
+.flight-readout span:last-child {margin-left:auto}
+.desk-summary {border-bottom:1px solid var(--border);padding-bottom:15px}
+.desk-summary summary {display:flex;gap:18px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none}
+.desk-summary summary::-webkit-details-marker {display:none}
+.desk-summary summary strong {color:var(--foreground)}
+.desk-summary summary:after {content:"Show metrics  +";margin-left:auto;color:var(--primary);font-weight:500}
+.desk-summary[open] summary:after {content:"Hide metrics  −"}
+.desk-summary[open] summary {margin-bottom:14px}
+.desk-list th {height:42px}
+.desk-list td {height:56px}
+.desk-list [data-testid=campaign-table] {border-radius:10px}
+.desk .tabular-nums {font-family:inherit;letter-spacing:0}
+.desk button:not(:disabled) {cursor:pointer}
+@media(min-width:881px){.desk-head {position:sticky;top:0;z-index:20}}
+@media(max-width:880px){
+ .desk-bar {flex-wrap:wrap;gap:10px;padding-top:14px}
+ .desk-nav {order:3;width:100%;height:42px}
+ .flight {grid-template-columns:1fr}
+ .flight-brief {border-right:0;border-bottom:1px solid var(--border)}
+ .flight-impact {margin:12px 0}
+ .flight-action {margin-top:12px}
+ .desk-body {padding-top:18px;gap:14px}
+}
+@media(max-width:560px){
+ .desk-brand {font-size:16px;gap:6px}
+ .desk-brand svg {width:23px}
+ .desk-tools {gap:4px}
+ .desk-nav {justify-content:space-between;gap:10px}
+ .desk-meta {font-size:12px}
+ .flight-brief,.flight-chart {padding:16px}
+ .flight-chart small {display:none}
+ .flight-line {gap:6px}
+ .flight-small,.flight-brief p {font-size:12px}
+ .flight-chart h3 {font-size:16px}
+ .flight-readout {padding:9px;gap:4px 12px}
+ .flight-readout span:last-child {width:100%}
+ .desk-summary summary {gap:5px 12px}
+ .desk-summary summary span {order:3}
+ .desk-summary summary strong {min-width:50%}
+ .flight-plot {min-height:126px;margin-left:39px}
+}
