@@ -28,7 +28,7 @@ export function CampaignCardList({ campaigns, daily, onSelect, selectedId }: Pro
   return (
     <ul className="grid gap-2 @2xl:grid-cols-2 @4xl:hidden">
       {campaigns.map((campaign) => (
-        <li key={campaign.campaign_id} className="overflow-hidden rounded-md border border-border bg-card shadow-xs">
+        <li key={campaign.campaign_id} className="overflow-hidden rounded-md border border-border bg-card">
           <button
             type="button"
             onClick={() => onSelect(campaign.campaign_id)}

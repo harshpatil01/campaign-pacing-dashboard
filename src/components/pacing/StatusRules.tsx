@@ -24,7 +24,7 @@ export function StatusRules({ thresholds }: { thresholds: PacingReport["threshol
   ] as const;
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="rounded-md border border-border bg-card shadow-xs">
+    <Collapsible open={open} onOpenChange={setOpen} className="rounded-md border border-border bg-card">
       <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 h-11 px-4 text-left text-sm font-medium text-foreground hover:bg-accent/50">
         How the status is decided
         <ChevronDown

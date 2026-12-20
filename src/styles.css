@@ -68,7 +68,8 @@
   --color-status-neutral: var(--status-neutral);
   --color-status-neutral-soft: var(--status-neutral-soft);
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* One type scale: 12 (xs) / 13 (md) / 14 (sm) / 16 (base) / 20 (xl) / 24 (2xl). */
@@ -88,8 +89,8 @@
   --preview-paper: #ffffff;
   /* Sticky top bar height; AppTopBar keeps it in sync when the bar wraps. */
   --topbar-h: 3.5rem;
-  /* 6px cards and controls (rounded-md) */
-  --radius: 0.5rem;
+  /* Console look: near-square corners on cards and controls */
+  --radius: 0.25rem;
   --background: oklch(0.972 0.004 265);
   --foreground: oklch(0.24 0.03 266);
   --card: oklch(1 0 0);
@@ -143,54 +144,55 @@
 }
 
 .dark {
+  /* Delivery desk console (default theme): neutral graphite, one cyan accent, muted signal colours. */
   color-scheme: dark;
-  --background: oklch(0.16 0.012 266);
-  --foreground: oklch(0.93 0.008 265);
-  --card: oklch(0.19 0.013 266);
-  --card-foreground: oklch(0.93 0.008 265);
-  --popover: oklch(0.21 0.014 266);
-  --popover-foreground: oklch(0.93 0.008 265);
-  --primary: oklch(0.8 0.055 262);
-  --primary-foreground: oklch(0.22 0.04 266);
-  --secondary: oklch(0.245 0.014 266);
-  --secondary-foreground: oklch(0.93 0.008 265);
-  --muted: oklch(0.235 0.014 266);
-  --muted-foreground: oklch(0.68 0.018 266);
-  --accent: oklch(0.245 0.016 266);
-  --accent-foreground: oklch(0.93 0.008 265);
-  --destructive: oklch(0.68 0.15 25);
-  --destructive-foreground: oklch(0.17 0.018 266);
-  --border: oklch(0.27 0.014 266);
-  --input: oklch(0.31 0.014 266);
-  --ring: oklch(0.8 0.055 262 / 45%);
-  --chart-1: oklch(0.82 0.05 262);
-  --chart-2: oklch(0.55 0.018 266);
-  --chart-3: oklch(0.7 0.09 250);
-  --chart-4: oklch(0.78 0.1 80);
-  --chart-5: oklch(0.72 0.09 155);
+  --background: oklch(0.155 0.004 250);
+  --foreground: oklch(0.92 0.005 250);
+  --card: oklch(0.185 0.005 250);
+  --card-foreground: oklch(0.92 0.005 250);
+  --popover: oklch(0.2 0.005 250);
+  --popover-foreground: oklch(0.92 0.005 250);
+  --primary: oklch(0.8 0.09 210);
+  --primary-foreground: oklch(0.17 0.01 230);
+  --secondary: oklch(0.23 0.005 250);
+  --secondary-foreground: oklch(0.92 0.005 250);
+  --muted: oklch(0.22 0.005 250);
+  --muted-foreground: oklch(0.68 0.008 250);
+  --accent: oklch(0.235 0.006 250);
+  --accent-foreground: oklch(0.95 0.005 250);
+  --destructive: oklch(0.7 0.15 25);
+  --destructive-foreground: oklch(0.16 0.01 250);
+  --border: oklch(0.28 0.005 250);
+  --input: oklch(0.32 0.006 250);
+  --ring: oklch(0.8 0.09 210 / 45%);
+  --chart-1: oklch(0.9 0.005 250);
+  --chart-2: oklch(0.55 0.008 250);
+  --chart-3: oklch(0.8 0.09 210);
+  --chart-4: oklch(0.8 0.11 80);
+  --chart-5: oklch(0.76 0.11 150);
 
-  --overlay: oklch(0 0 0 / 60%);
-  --zebra: oklch(0.2 0.012 266);
+  --overlay: oklch(0 0 0 / 65%);
+  --zebra: oklch(0.172 0.004 250);
 
-  --status-risk: oklch(0.72 0.11 25);
-  --status-risk-soft: oklch(0.3 0.05 25);
-  --status-under: oklch(0.8 0.1 80);
-  --status-under-soft: oklch(0.31 0.05 75);
-  --status-over: oklch(0.74 0.09 250);
-  --status-over-soft: oklch(0.3 0.045 250);
-  --status-ok: oklch(0.74 0.09 155);
-  --status-ok-soft: oklch(0.29 0.04 155);
-  --status-neutral: oklch(0.66 0.015 266);
-  --status-neutral-soft: oklch(0.28 0.012 266);
+  --status-risk: oklch(0.72 0.15 25);
+  --status-risk-soft: oklch(0.27 0.05 25);
+  --status-under: oklch(0.82 0.12 80);
+  --status-under-soft: oklch(0.28 0.045 80);
+  --status-over: oklch(0.76 0.1 240);
+  --status-over-soft: oklch(0.27 0.045 240);
+  --status-ok: oklch(0.78 0.12 150);
+  --status-ok-soft: oklch(0.26 0.04 150);
+  --status-neutral: oklch(0.65 0.008 250);
+  --status-neutral-soft: oklch(0.25 0.005 250);
 
-  --sidebar: oklch(0.135 0.012 266);
-  --sidebar-foreground: oklch(0.74 0.015 266);
-  --sidebar-primary: oklch(0.8 0.055 262);
-  --sidebar-primary-foreground: oklch(0.16 0.012 266);
-  --sidebar-accent: oklch(0.21 0.016 266);
-  --sidebar-accent-foreground: oklch(0.95 0.006 265);
-  --sidebar-border: oklch(0.24 0.014 266);
-  --sidebar-ring: oklch(0.8 0.055 262 / 45%);
+  --sidebar: oklch(0.13 0.004 250);
+  --sidebar-foreground: oklch(0.72 0.008 250);
+  --sidebar-primary: oklch(0.8 0.09 210);
+  --sidebar-primary-foreground: oklch(0.15 0.01 230);
+  --sidebar-accent: oklch(0.2 0.006 250);
+  --sidebar-accent-foreground: oklch(0.95 0.005 250);
+  --sidebar-border: oklch(0.24 0.005 250);
+  --sidebar-ring: oklch(0.8 0.09 210 / 45%);
 }
 
 @layer base {
@@ -206,6 +208,12 @@
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
+}
+
+/* Console figures: every tabular number uses the monospaced face. */
+.tabular-nums {
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
 }
 
 .refresh-dot {
@@ -224,53 +232,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .refresh-dot-today::after {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    border: 1px solid var(--status-ok);
-    border-radius: 50%;
-    animation: refresh-breathe 2.8s ease-out infinite;
-  }
-
-  .motion-badge::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border: 1px solid currentColor;
-    border-radius: inherit;
-    pointer-events: none;
-    animation: badge-ripple 3.2s ease-out infinite;
-    animation-delay: var(--badge-delay, 0s);
-  }
-
-  .motion-badge svg {
-    animation: badge-lift 3.2s ease-in-out infinite;
-    animation-delay: var(--badge-delay, 0s);
-  }
-
   .sparkline-draw {
     stroke-dasharray: 1;
     animation: sparkline-draw 600ms ease-out both;
   }
 }
 
-@keyframes refresh-breathe {
-  0% { transform: scale(0.8); opacity: 0.24; }
-  75%, 100% { transform: scale(1.8); opacity: 0; }
-}
 
-@keyframes badge-lift {
-  0%, 100% { transform: translateY(0) scale(1); }
-  40% { transform: translateY(-2px) scale(1.1); }
-  65% { transform: translateY(0) scale(1); }
-}
 
-@keyframes badge-ripple {
-  0% { transform: scale(1); opacity: 0.5; }
-  70%, 100% { transform: scale(1.34); opacity: 0; }
-}
 
 @keyframes sparkline-draw {
   from { stroke-dashoffset: 1; }

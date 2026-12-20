@@ -96,7 +96,7 @@ export function TeamsCardPreview({ card }: { card: TeamsCard }) {
             <span className="text-muted-foreground"> · Alert bot · 07:00</span>
           </p>
         </div>
-        <div className="rounded-md border border-border border-t-[3px] border-t-primary bg-card p-4 shadow-xs">
+        <div className="rounded-md border border-border border-t-[3px] border-t-primary bg-card p-4">
           <CardNodes nodes={card.body} />
           {card.actions.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">

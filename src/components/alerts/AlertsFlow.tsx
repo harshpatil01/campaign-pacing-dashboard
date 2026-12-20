@@ -48,7 +48,7 @@ const ICON = "h-4 w-4";
  */
 export function AlertsFlow() {
   return (
-    <figure className="rounded-md border border-border bg-card p-4 shadow-xs">
+    <figure className="rounded-md border border-border bg-card p-4">
       <figcaption className="sr-only">
         Delivery data (CSV) goes into the Python pacing engine, which writes pacing.json and an Excel
         report. That output feeds this dashboard and the alert job in GitHub Actions, which sends an email

@@ -240,7 +240,7 @@ export function DeliveryChart({ campaign, daily, asOf, compact = false }: Props)
   const lineOpacity = (key: SeriesKey) => (emphasis !== null && emphasis !== key ? 0.25 : 1);
 
   return (
-    <figure className="min-w-0 rounded-md border border-border bg-card p-4 shadow-xs">
+    <figure className="min-w-0 rounded-md border border-border bg-card p-4">
       <div className="mb-3 grid grid-cols-1 gap-2 sm:flex sm:items-center sm:justify-between">
         <figcaption className="text-md font-medium text-foreground">
           Cumulative impressions

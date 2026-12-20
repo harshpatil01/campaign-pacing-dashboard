@@ -6,7 +6,7 @@ export function TodaysAlert({ summary }: { summary: AlertSummary }) {
       <h2 id="todays-alert-heading" className="text-sm font-semibold text-foreground">
         Today's alert
       </h2>
-      <div className="rounded-md border border-l-2 border-border border-l-status-risk bg-card p-4 shadow-xs">
+      <div className="rounded-md border border-l-2 border-border border-l-status-risk bg-card p-4">
         <div className="grid grid-cols-1 gap-1 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
           <p className="min-w-0 text-base font-semibold leading-6 text-foreground">{summary.subject}</p>
           {summary.source && (

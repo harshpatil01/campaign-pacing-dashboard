@@ -128,7 +128,7 @@ function AlertRow({ campaign: c, date }: { campaign: Campaign; date: string }) {
   }
 
   return (
-    <article className="min-w-0 rounded-xl border bg-card p-4 shadow-xs">
+    <article className="min-w-0 rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">

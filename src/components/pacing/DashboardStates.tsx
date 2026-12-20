@@ -15,7 +15,7 @@ export function DashboardSkeleton() {
           {[0, 1, 2, 3, 4, 5].map((key) => (
             <div
               key={key}
-              className="space-y-2 rounded-md border border-border bg-card p-4 shadow-xs"
+              className="space-y-2 rounded-md border border-border bg-card p-4"
             >
               <Skeleton className="h-3 w-20" />
               <Skeleton className="h-7 w-16" />
@@ -34,7 +34,7 @@ export function DashboardSkeleton() {
       </div>
       <Skeleton className="h-2 w-full" />
       <div className="@container">
-        <div className="hidden overflow-hidden rounded-md border border-border bg-card shadow-xs @4xl:block">
+        <div className="hidden overflow-hidden rounded-md border border-border bg-card @4xl:block">
           <div className="h-9 border-b border-border bg-muted" />
           {SKELETON_ROWS.map((key) => (
             <div
@@ -75,7 +75,7 @@ export function DashboardSkeleton() {
 /** Shown when the filters hide every campaign. */
 export function NoMatchingCampaigns({ onClear }: { onClear?: () => void }) {
   return (
-    <div className="flex flex-col items-center rounded-md border border-border bg-card px-4 py-12 text-center shadow-xs">
+    <div className="flex flex-col items-center rounded-md border border-border bg-card px-4 py-12 text-center">
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <SearchX className="h-5 w-5" aria-hidden="true" />
       </span>
@@ -108,7 +108,7 @@ export function DashboardError({
   return (
     <div
       role="alert"
-      className="rounded-md border border-status-risk/30 border-l-2 border-l-status-risk bg-card p-5 shadow-xs"
+      className="rounded-md border border-status-risk/30 border-l-2 border-l-status-risk bg-card p-5"
     >
       <h2 className="text-base font-semibold text-foreground">{title}</h2>
       <p className="mt-1 text-sm text-foreground">{description}</p>
@@ -116,7 +116,7 @@ export function DashboardError({
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 inline-flex h-8 items-center rounded-md bg-primary px-3 text-md font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+        className="mt-4 inline-flex h-8 items-center rounded-md bg-primary px-3 text-md font-medium text-primary-foreground transition-colors hover:bg-primary/90"
       >
         Try again
       </button>

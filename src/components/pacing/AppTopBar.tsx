@@ -86,7 +86,7 @@ function RefreshStamp({ asOf }: { asOf: string }) {
         <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
           <span
             aria-hidden="true"
-            className="refresh-dot refresh-dot-today h-1.5 w-1.5 shrink-0 rounded-full bg-status-ok"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-ok"
           />
           Updated today
         </span>

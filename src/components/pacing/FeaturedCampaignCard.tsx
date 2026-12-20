@@ -1,4 +1,4 @@
-import { Activity, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,7 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
     <section
       aria-labelledby="featured-campaign-heading"
       className={cn(
-        "@container overflow-hidden rounded-md border border-l-2 border-border bg-card shadow-xs",
+        "@container overflow-hidden rounded-md border border-l-2 border-border bg-card",
         STATUS_STYLES[campaign.status].accent,
       )}
     >
@@ -47,17 +47,8 @@ export function FeaturedCampaignCard({ campaign, daily, asOf, onSelect }: Props)
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               id="featured-campaign-heading"
-              className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground"
+              className="text-xs font-medium tracking-wide text-muted-foreground uppercase"
             >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "motion-badge inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25",
-                  STATUS_STYLES[campaign.status].pill,
-                )}
-              >
-                <Activity className="h-3.5 w-3.5" strokeWidth={2} />
-              </span>
               Priority campaign
             </h2>
             <StatusPill status={campaign.status} />
