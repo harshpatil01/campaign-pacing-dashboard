@@ -18,7 +18,7 @@ const compact = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFra
 // Replay only recorded days. The rest of the dashboard stays at the report date.
 function FlightReplay({ campaign: c, daily, paused, onPause }: Props) {
   const [reduced, setReduced] = useState(true);
-  const [position, setPosition] = useState(Math.max(0, Math.min(21, daily.length) - 1));
+  const [position, setPosition] = useState(0);
   const [visible, setVisible] = useState(true);
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const days = daily.slice(-21);
@@ -83,12 +83,13 @@ function FlightReplay({ campaign: c, daily, paused, onPause }: Props) {
             <stop stopColor="var(--primary)" stopOpacity=".35" />
             <stop offset="1" stopColor="var(--primary)" stopOpacity=".02" />
           </linearGradient></defs>
-          <path d={path + " L100 100 L0 100 Z"} fill="url(#deliveryWash)" />
-          <path d={path} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          {count > 1 && <path d={path + " L100 100 L0 100 Z"} fill="url(#deliveryWash)" />}
+          <path d={path} opacity=".35" fill="none" stroke="var(--primary)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <path className="motion-safe:transition-[clip-path] motion-safe:duration-700" style={{clipPath: "inset(-5% " + (100-x(index)) + "% -5% -5%)"}} d={path} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           <line x1="0" x2="100" y1={y(plan)} y2={y(plan)} stroke="var(--muted-foreground)" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
         </svg>
-        <div className="flight-cursor" style={{left:x(index)+"%"}}>
-          <i style={{top:y(point.impressions)+"%"}} />
+        <div className="flight-cursor motion-safe:transition-[left] motion-safe:duration-700" style={{left:x(index)+"%"}}>
+          <i className="motion-safe:transition-[top] motion-safe:duration-700" style={{top:y(point.impressions)+"%"}} />
         </div>
         {days.map((d,i) => (i === 0 || i === count-1 || (count > 5 && i === Math.floor(count/2))) &&
           <span key={d.date} className="flight-date" style={{left:x(i)+"%"}}>{formatDate(d.date,false)}</span>
