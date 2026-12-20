@@ -232,6 +232,33 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Live touches (simulated data, labelled in the top bar): pulsing status dot, a slow scan
+     line under the top bar and rows that settle in on load. */
+  .refresh-dot-today::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 1px solid var(--status-ok);
+    border-radius: 50%;
+    animation: refresh-breathe 2.4s ease-out infinite;
+  }
+
+  .console-scan::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 1px;
+    width: 18%;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    animation: console-scan 6s ease-in-out infinite;
+  }
+
+  .row-settle {
+    animation: row-settle 420ms ease-out both;
+    animation-delay: calc(var(--row-index, 0) * 45ms);
+  }
+
   .sparkline-draw {
     stroke-dasharray: 1;
     animation: sparkline-draw 600ms ease-out both;
@@ -240,6 +267,23 @@
 
 
 
+
+@keyframes refresh-breathe {
+  0% { transform: scale(0.8); opacity: 0.5; }
+  75%, 100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes console-scan {
+  0% { transform: translateX(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  60% { opacity: 1; }
+  70%, 100% { transform: translateX(560%); opacity: 0; }
+}
+
+@keyframes row-settle {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
 
 @keyframes sparkline-draw {
   from { stroke-dashoffset: 1; }

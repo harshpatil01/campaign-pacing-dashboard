@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ArrowDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -53,14 +54,15 @@ export function CampaignTable({ campaigns, daily, onSelect, selectedId }: Props)
           </tr>
         </thead>
         <tbody>
-          {campaigns.map((campaign) => {
+          {campaigns.map((campaign, index) => {
             const isAtRisk = campaign.status === "At risk";
             return (
               <tr
                 key={campaign.campaign_id}
                 onClick={() => onSelect(campaign.campaign_id)}
                 aria-selected={campaign.campaign_id === selectedId}
-                className="group cursor-pointer even:bg-zebra hover:bg-accent aria-selected:bg-accent aria-selected:shadow-[inset_2px_0_0_var(--primary)] [&>td]:border-b [&>td]:border-border last:[&>td]:border-b-0"
+                style={{ "--row-index": index } as CSSProperties}
+                className="row-settle group cursor-pointer even:bg-zebra hover:bg-accent aria-selected:bg-accent aria-selected:shadow-[inset_2px_0_0_var(--primary)] [&>td]:border-b [&>td]:border-border last:[&>td]:border-b-0"
               >
                 <td
                   className={cn(

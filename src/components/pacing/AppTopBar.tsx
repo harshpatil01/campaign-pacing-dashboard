@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 
 import { formatDate, isReportFromToday } from "@/lib/pacing";
@@ -43,7 +43,10 @@ export function AppTopBar({
   }, []);
 
   return (
-    <header ref={headerRef} className="@container sticky top-0 z-20 border-b border-border bg-card">
+    <header
+      ref={headerRef}
+      className="console-scan @container sticky top-0 z-20 border-b border-border bg-card"
+    >
       <div className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-2 sm:px-6 @4xl:gap-y-0">
         <div className="col-start-1 row-start-1 flex items-center gap-3 @4xl:row-span-2">
           <SidebarTrigger
@@ -86,7 +89,7 @@ function RefreshStamp({ asOf }: { asOf: string }) {
         <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
           <span
             aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-status-ok"
+            className="refresh-dot refresh-dot-today h-1.5 w-1.5 shrink-0 rounded-full bg-status-ok"
           />
           Updated today
         </span>
@@ -116,13 +119,35 @@ function LiveBadge({ note }: { note: string }) {
         <span tabIndex={0} className={BADGE}>
           <span
             aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground"
+            className="refresh-dot refresh-dot-today h-1.5 w-1.5 shrink-0 rounded-full bg-status-ok"
           />
-          <span className="sm:hidden">Refreshed daily</span>
-          <span className="hidden sm:inline">Simulated live data · refreshed daily</span>
+          <span className="sm:hidden">Simulated live</span>
+          <span className="hidden sm:inline">Simulated live feed · refreshed daily</span>
+          <ConsoleClock />
         </span>
       </TooltipTrigger>
       <TooltipContent className="max-w-[280px] whitespace-normal">{note}</TooltipContent>
     </Tooltip>
+  );
+}
+
+/**
+ * Console clock: the viewer's current UTC time, ticking each second. It is the time now,
+ * not a data timestamp, so it never implies fresher data than the daily refresh.
+ */
+function ConsoleClock() {
+  const hydrated = useHydrated();
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    if (!hydrated) return;
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, [hydrated]);
+  if (!now) return null;
+  return (
+    <span className="hidden tabular-nums text-foreground sm:inline" aria-hidden="true">
+      {now.toISOString().slice(11, 19)} UTC
+    </span>
   );
 }
