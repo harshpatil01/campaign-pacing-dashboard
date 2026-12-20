@@ -1,3 +1,4 @@
+import { DeliverySimulation } from "@/components/pacing/DeliverySimulation";
 import { useMemo } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -153,6 +154,8 @@ function Dashboard() {
       simulatedLive={report.simulated_live ?? false}
       note={report.note}
     >
+      {!isFiltered && !selectedCampaign && <DeliverySimulation />}
+      <h2 id="daily-report" className="section-anchor border-t pt-5 text-lg font-semibold">Daily campaign report</h2>
       <CampaignWorkspaceLink />
       <SectionNav unavailable={visibleCampaigns[0] ? [] : ["priority"]} />
 
