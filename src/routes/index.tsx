@@ -1,5 +1,5 @@
 import { DeliverySimulation } from "@/components/pacing/DeliverySimulation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
@@ -22,9 +22,8 @@ import {
   DashboardSkeleton,
   NoMatchingCampaigns,
 } from "@/components/pacing/DashboardStates";
-import { FeaturedCampaignCard } from "@/components/pacing/FeaturedCampaignCard";
 import { KpiCards, type KpiShortcut } from "@/components/pacing/KpiCards";
-import { SectionNav, jumpToSection, sectionDomId } from "@/components/pacing/SectionNav";
+import { jumpToSection, sectionDomId } from "@/components/pacing/SectionNav";
 import { StatusRules } from "@/components/pacing/StatusRules";
 import { filterCampaigns, pacingReportQuery, type CampaignFilters } from "@/lib/pacing";
 
@@ -66,24 +65,9 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
-function CampaignWorkspaceLink() {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <p className="text-muted-foreground">Review delivery against booked impressions. Start with the most urgent campaign.</p>
-      <a
-        href="/my-campaigns.html"
-        className="text-sm font-semibold text-primary hover:underline"
-      >
-        My Campaigns · Import CSV →
-      </a>
-    </div>
-  );
-}
-
 function PendingPage() {
   return (
     <PageShell title={PAGE_HEADING}>
-      <CampaignWorkspaceLink />
       <DashboardSkeleton />
     </PageShell>
   );
@@ -93,7 +77,6 @@ function ErrorPage({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <PageShell title={PAGE_HEADING}>
-      <CampaignWorkspaceLink />
       <DashboardError
         message={error instanceof Error ? error.message : "Unknown error."}
         onRetry={() => {
@@ -120,6 +103,10 @@ function Dashboard() {
     [report.campaigns],
   );
   const visibleCampaigns = filterCampaigns(report.campaigns, filters);
+  const [focusId, setFocusId] = useState("");
+  const [paused, setPaused] = useState(false);
+  const focusIndex = Math.max(0, visibleCampaigns.findIndex(c => c.campaign_id === focusId));
+  const focus = visibleCampaigns[focusIndex];
   const selectedCampaign = report.campaigns.find(
     (campaign) => campaign.campaign_id === search.campaign,
   );
@@ -154,41 +141,49 @@ function Dashboard() {
       simulatedLive={report.simulated_live ?? false}
       note={report.note}
     >
-      {!isFiltered && !selectedCampaign && <DeliverySimulation />}
-      <h2 id="daily-report" className="section-anchor border-t pt-5 text-lg font-semibold">Daily campaign report</h2>
-      <CampaignWorkspaceLink />
-      <SectionNav unavailable={visibleCampaigns[0] ? [] : ["priority"]} />
-
-      {visibleCampaigns[0] && (
+      {focus && (
         <div id={sectionDomId("priority")} tabIndex={-1} className="section-anchor outline-hidden">
-          <FeaturedCampaignCard
-            campaign={visibleCampaigns[0]}
-            daily={report.daily[visibleCampaigns[0].campaign_id] ?? []}
-            asOf={report.as_of}
+          <DeliverySimulation
+            key={focus.campaign_id}
+            campaign={focus}
+            daily={report.daily[focus.campaign_id] ?? []}
             onSelect={selectCampaign}
+            paused={paused}
+            onPause={setPaused}
+            multiple={visibleCampaigns.length > 1}
+            onCycle={delta => {
+              const size = visibleCampaigns.length;
+              const next = visibleCampaigns[(focusIndex + size + delta) % size];
+              if (next) setFocusId(next.campaign_id);
+            }}
           />
         </div>
       )}
 
-      <div id={sectionDomId("summary")} tabIndex={-1} className="section-anchor outline-hidden">
+      <details className="desk-summary" id={sectionDomId("summary")}>
+        <summary>
+          <strong>Portfolio totals</strong>
+          <span>{report.summary.campaigns} campaigns</span>
+          <span>{report.summary.need_attention} need attention</span>
+        </summary>
         <KpiCards
           report={report}
           activeStatus={filters.status}
           hasPriority={visibleCampaigns[0] !== undefined}
           onShortcut={followShortcut}
         />
-      </div>
+      </details>
 
       <section
         id={sectionDomId("campaigns")}
         tabIndex={-1}
         aria-labelledby="campaigns-heading"
-        className="section-anchor space-y-3 outline-hidden"
+        className="desk-list section-anchor space-y-3 outline-hidden"
       >
         <div className="grid grid-cols-1 gap-3 lg:flex lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <div className="flex items-center gap-3">
-              <h2 id="campaigns-heading" className="text-sm font-semibold text-foreground">
+              <h2 id="campaigns-heading" className="text-xl font-semibold tracking-tight text-foreground">
                 Campaigns
               </h2>
               <CampaignExport
@@ -199,8 +194,7 @@ function Dashboard() {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              {visibleCampaigns.length} of {report.campaigns.length} · most urgent first · select a
-              row for delivery detail
+              {visibleCampaigns.length} of {report.campaigns.length} · most urgent first
             </p>
           </div>
           <CampaignFiltersBar filters={filters} formats={formats} onChange={updateFilters} />
