@@ -22,7 +22,7 @@ export function AppShell({ title, asOf, note, children }: {
               <rect width="32" height="32" rx="8" fill="var(--primary)" />
               <path d="M8 23V13m8 10V7m8 16v-7" stroke="var(--primary-foreground)" strokeWidth="4" />
             </svg>
-            Pacing Monitor
+            Campaign Pacing Monitor
           </Link>
           <nav aria-label="Main" className="desk-nav">
             <Link to="/" aria-current={!alerts ? "page" : undefined}>Delivery</Link>

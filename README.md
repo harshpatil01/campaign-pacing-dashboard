@@ -1,6 +1,8 @@
-# Campaign Pacing Dashboard
+# Campaign Pacing Monitor
 
-The web front end for [campaign-pacing-monitor](https://github.com/harshpatil01/campaign-pacing-monitor). It shows ad operations teams which campaigns will miss their booked impressions and which are delivering too fast.
+**Campaign Delivery & Pacing Analysis**
+
+This dashboard is the web front end for [campaign-pacing-monitor](https://github.com/harshpatil01/campaign-pacing-monitor). It shows ad operations teams which campaigns will miss their booked impressions and which are delivering too fast.
 
 **Live dashboard:** https://campaign-pacing-monitor.lovable.app
 
