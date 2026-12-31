@@ -75,3 +75,7 @@ node --test tests/campaign-import.mjs
 ## Data
 
 All bundled examples are synthetic. No employer reports are included.
+
+## Licence
+
+[MIT](LICENSE)
